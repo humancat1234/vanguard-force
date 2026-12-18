@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jungle Assault — Local Co-op</title>
+  <title>Jungle Assault — Contra Style Co-op</title>
   <style>
     :root {
       color-scheme: dark;
       font-family: "Courier New", monospace;
       background: #000;
-      color: #e2e8f0;
+      color: #f1f5f9;
       font-synthesis: none;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       min-height: 100vh;
@@ -21,15 +21,14 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      background: #000;
+      background: #050505;
     }
 
     .cabinet {
       width: min(100%, 1040px);
-      border: 2px solid #b4b4a4;
-      outline: 4px solid #222;
+      border: 3px solid #9ca3af;
+      outline: 4px solid #1f2937;
       background: #000;
-      box-shadow: none;
     }
 
     header {
@@ -37,59 +36,103 @@
       justify-content: space-between;
       align-items: center;
       gap: 20px;
-      padding: 15px 20px;
-      border-bottom: 2px solid #777;
-      background: #111;
+      padding: 14px 20px;
+      border-bottom: 3px solid #4b5563;
+      background: linear-gradient(180deg, #1b1f24 0%, #0d1013 100%);
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
+
     .brand-mark {
       display: grid;
       place-items: center;
-      width: 38px;
-      height: 38px;
-      border: 2px solid #fff;
-      color: #fff;
+      width: 40px;
+      height: 40px;
+      border: 2px solid #facc15;
+      background: #991b1b;
+      color: #fef08a;
       font-weight: 900;
+      letter-spacing: .05em;
       transform: skew(-8deg);
     }
-    h1 { margin: 0; font-size: clamp(16px, 3vw, 23px); letter-spacing: .12em; }
-    .subtitle { margin-top: 3px; color: #aaa; font-size: 11px; letter-spacing: .16em; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(16px, 3vw, 24px);
+      letter-spacing: .14em;
+      color: #fef08a;
+      text-shadow: 2px 2px 0 #991b1b;
+    }
+
+    .subtitle {
+      margin-top: 3px;
+      color: #93c5fd;
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
 
     .mission {
-      color: #8ca3c1;
+      color: #cbd5e1;
       font-size: 11px;
       text-align: right;
       letter-spacing: .1em;
     }
-    .mission strong { display: block; color: #fbbf24; font-size: 13px; margin-top: 5px; }
+
+    .mission strong {
+      display: block;
+      color: #facc15;
+      font-size: 13px;
+      margin-top: 4px;
+    }
 
     .hud {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 12px;
-      min-height: 62px;
+      min-height: 64px;
       padding: 10px 18px;
-      border-bottom: 2px solid #777;
-      background: #080808;
+      border-bottom: 3px solid #374151;
+      background: #07090c;
     }
-    .player-hud { font-size: 12px; line-height: 1.7; }
-    .player-hud:last-child { text-align: right; }
-    .player-hud strong { color: #e2e8f0; }
-    .p1 { color: #d4d4f8; }
-    .p2 { color: #f8a2a2; }
+
+    .player-hud {
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .player-hud:last-child {
+      text-align: right;
+    }
+
+    .player-hud strong {
+      color: #f8fafc;
+    }
+
+    .p1 { color: #38bdf8; }
+    .p2 { color: #fb7185; }
+
     .stage {
-      color: #fbbf24;
+      color: #facc15;
       font-size: 12px;
       font-weight: bold;
       letter-spacing: .1em;
       text-align: center;
       white-space: nowrap;
     }
-    .stage small { display: block; margin-top: 4px; color: #8194ae; font-size: 10px; }
 
-    .screen { position: relative; background: #050a13; }
+    .stage small {
+      display: block;
+      margin-top: 4px;
+      color: #94a3b8;
+      font-size: 10px;
+    }
+
+    .screen {
+      position: relative;
+      background: #050a13;
+    }
+
     .screen::after {
       content: "";
       position: absolute;
@@ -97,14 +140,13 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, .16) 0,
-        rgba(0, 0, 0, .16) 2px,
+        rgba(0, 0, 0, .2) 0,
+        rgba(0, 0, 0, .2) 2px,
         transparent 2px,
         transparent 4px
       );
-      mix-blend-mode: multiply;
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, .7);
     }
+
     canvas {
       display: block;
       width: 100%;
@@ -113,26 +155,41 @@
       image-rendering: pixelated;
       outline: none;
     }
+
     .overlay {
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
       padding: 20px;
-      background: linear-gradient(90deg, #000f, #000b 58%, #000f);
+      background: rgba(2, 6, 14, 0.86);
       text-align: center;
     }
+
     .overlay[hidden] { display: none; }
+
     .panel { width: min(100%, 540px); }
-    .eyebrow { color: #38bdf8; font-size: 11px; letter-spacing: .25em; }
+
+    .eyebrow {
+      color: #facc15;
+      font-size: 11px;
+      letter-spacing: .24em;
+    }
+
     .panel h2 {
       margin: 12px 0;
       color: #f8fafc;
-      font-size: clamp(25px, 5vw, 46px);
-      letter-spacing: .1em;
-      text-shadow: 4px 4px 0 #b00020;
+      font-size: clamp(26px, 5vw, 46px);
+      letter-spacing: .12em;
+      text-shadow: 4px 4px 0 #b91c1c;
     }
-    .panel p { color: #a9bad0; line-height: 1.6; font-size: 13px; }
+
+    .panel p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -140,47 +197,63 @@
       margin: 18px 0;
       text-align: left;
     }
+
     .control-card {
       padding: 12px;
-      border: 1px solid #31435c;
-      background: #101b2dcc;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.9);
       font-size: 11px;
       line-height: 1.8;
     }
-    .control-card b { display: block; margin-bottom: 3px; font-size: 12px; }
+
+    .control-card b {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+
     kbd {
       display: inline-block;
       min-width: 20px;
       padding: 1px 5px;
-      border: 1px solid #52647e;
-      border-radius: 3px;
-      background: #1b2940;
-      color: #e2e8f0;
+      border: 1px solid #64748b;
+      border-radius: 2px;
+      background: #1e293b;
+      color: #f8fafc;
       text-align: center;
       font: inherit;
     }
+
     button {
       min-width: 210px;
       padding: 12px 22px;
-      border: 1px solid #7dd3fc;
-      background: #0284c7;
-      color: #f8fafc;
+      border: 2px solid #facc15;
+      background: #991b1b;
+      color: #fef08a;
       font: bold 13px "Courier New", monospace;
-      letter-spacing: .12em;
+      letter-spacing: .14em;
       cursor: pointer;
     }
-    button:hover { background: #0369a1; }
-    button:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
+
+    button:hover { background: #b91c1c; }
+
+    button:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 3px;
+    }
+
     footer {
       display: flex;
       justify-content: space-between;
       gap: 16px;
       padding: 11px 18px;
-      color: #70849e;
+      background: #090b0e;
+      color: #94a3b8;
       font-size: 10px;
       line-height: 1.5;
     }
-    footer strong { color: #9eb2cc; }
+
+    footer strong { color: #facc15; }
 
     @media (max-width: 620px) {
       body { padding: 8px; }
@@ -200,36 +273,70 @@
         <div class="brand-mark" aria-hidden="true">JA</div>
         <div>
           <h1>JUNGLE ASSAULT</h1>
-          <div class="subtitle">LOCAL CO-OP // ARCADE RUN &amp; GUN</div>
+          <div class="subtitle">RED FALCON COMMAND // ARCADE CO-OP</div>
         </div>
       </div>
-      <div class="mission">OPERATION: IRON ECLIPSE<strong>10 SECTORS · 2 PLAYERS · 1 SCREEN</strong></div>
+      <div class="mission">
+        OPERATION: IRON ECLIPSE
+        <strong>10 SECTORS · 2 PLAYERS · 1 SCREEN</strong>
+      </div>
     </header>
 
     <section class="hud" aria-label="Mission status">
       <div id="playerOneHud" class="player-hud p1">P1 <strong>READY</strong></div>
-      <div id="stageHud" class="stage">MISSION READY<small>TEAM LIVES: 6</small></div>
+      <div id="stageHud" class="stage">
+        MISSION READY
+        <small>TEAM LIVES: 6</small>
+      </div>
       <div id="playerTwoHud" class="player-hud p2">P2 <strong>READY</strong></div>
     </section>
 
     <div class="screen">
-      <canvas id="game" width="960" height="540" aria-label="Vanguard Force local co-op game"></canvas>
+      <canvas
+        id="game"
+        width="960"
+        height="540"
+        aria-label="Jungle Assault local co-op game"
+      ></canvas>
+
       <div id="overlay" class="overlay">
         <div class="panel">
-          <div id="overlayEyebrow" class="eyebrow">OPERATION JUNGLE // 2-PLAYER INSERT COIN</div>
-          <h2 id="overlayTitle">JUNGLE<br>ASSAULT</h2>
-          <p id="overlayMessage">Push through enemy camps, cross the jungle fortifications, and destroy the sector commander.</p>
-          <div class="controls">
-            <div class="control-card"><b class="p1">PLAYER ONE</b><kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump<br><kbd>F</kbd> fire</div>
-            <div class="control-card"><b class="p2">PLAYER TWO</b><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> jump<br><kbd>Enter</kbd> fire</div>
+          <div id="overlayEyebrow" class="eyebrow">
+            RED FALCON SQUAD // INSERT COIN
           </div>
+
+          <h2 id="overlayTitle">JUNGLE<br>ASSAULT</h2>
+
+          <p id="overlayMessage">
+            Watch out for window ambushes, don't get too close to dogs eating
+            at trash cans, duck under turret fire, and destroy the core.
+          </p>
+
+          <div class="controls">
+            <div class="control-card">
+              <b class="p1">PLAYER ONE (BILL)</b>
+              <kbd>A</kbd> <kbd>D</kbd> move ·
+              <kbd>W</kbd> jump · <kbd>S</kbd> duck<br>
+              <kbd>F</kbd> fire
+            </div>
+
+            <div class="control-card">
+              <b class="p2">PLAYER TWO (LANCE)</b>
+              <kbd>←</kbd> <kbd>→</kbd> move ·
+              <kbd>↑</kbd> jump · <kbd>↓</kbd> duck<br>
+              <kbd>Enter</kbd> fire
+            </div>
+          </div>
+
           <button id="startButton" type="button">START MISSION</button>
         </div>
       </div>
     </div>
 
     <footer>
-      <span><strong>TIP:</strong> Stay together, jump over incoming fire, and grab weapon drops.</span>
+      <span>
+        <strong>DUCK:</strong> [S] P1 · [↓] P2 under turrets · <strong>DOGS:</strong> Attack when approached near trash cans
+      </span>
       <span>PRESS <strong>ESC</strong> TO PAUSE</span>
     </footer>
   </main>
@@ -240,6 +347,8 @@
 
       const canvas = document.getElementById("game");
       const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
       const overlay = document.getElementById("overlay");
       const overlayEyebrow = document.getElementById("overlayEyebrow");
       const overlayTitle = document.getElementById("overlayTitle");
@@ -248,25 +357,48 @@
       const stageHud = document.getElementById("stageHud");
       const playerOneHud = document.getElementById("playerOneHud");
       const playerTwoHud = document.getElementById("playerTwoHud");
+
       const WIDTH = canvas.width;
       const HEIGHT = canvas.height;
       const FLOOR = 454;
+      const STEP_MS = 1000 / 60;
+
       const STAGES = [
-        "JUNGLE INFILTRATION", "PERIMETER TRENCH", "IRON FOUNDRY", "ACID MARSH",
-        "ORBITAL ELEVATOR", "CRYO VAULT", "MAGMA CORE", "CYBER BASTION",
-        "HIVE SPIRES", "SOVEREIGN NEXUS"
+        "JUNGLE INFILTRATION",
+        "PERIMETER TRENCH",
+        "IRON FOUNDRY",
+        "ACID MARSH",
+        "ORBITAL ELEVATOR",
+        "CRYO VAULT",
+        "MAGMA CORE",
+        "CYBER BASTION",
+        "HIVE SPIRES",
+        "SOVEREIGN NEXUS"
       ];
+
       const keys = new Set();
-      const stars = Array.from({ length: 95 }, (_, i) => ({
-        x: (i * 197 + 31) % 1800,
-        y: (i * 83 + 17) % 320,
-        size: i % 8 === 0 ? 2 : 1,
-        layer: 0.12 + (i % 5) * 0.09
-      }));
+
       const platforms = [
-        { x: 420, y: 354, w: 190 }, { x: 820, y: 314, w: 210 },
-        { x: 1250, y: 354, w: 190 }, { x: 1660, y: 314, w: 210 },
-        { x: 2080, y: 354, w: 190 }
+        { x: 420, y: 356, w: 184 },
+        { x: 820, y: 312, w: 204 },
+        { x: 1250, y: 356, w: 184 },
+        { x: 1660, y: 312, w: 204 },
+        { x: 2080, y: 356, w: 184 }
+      ];
+
+      const trashCans = [
+        { x: 540, y: FLOOR - 34, w: 28, h: 34 },
+        { x: 1120, y: FLOOR - 34, w: 28, h: 34 },
+        { x: 1720, y: FLOOR - 34, w: 28, h: 34 },
+        { x: 2320, y: FLOOR - 34, w: 28, h: 34 }
+      ];
+
+      const ambushWindows = [
+        { x: 560, y: 292, spawnType: "trooper", cooldown: 110, telegraph: 0 },
+        { x: 1020, y: 292, spawnType: "trooper", cooldown: 150, telegraph: 0 },
+        { x: 1480, y: 292, spawnType: "trooper", cooldown: 130, telegraph: 0 },
+        { x: 1940, y: 292, spawnType: "trooper", cooldown: 165, telegraph: 0 },
+        { x: 2380, y: 292, spawnType: "trooper", cooldown: 140, telegraph: 0 }
       ];
 
       let players = [];
@@ -287,61 +419,138 @@
       function makePlayers() {
         return [
           makePlayer(1, 120, "#38bdf8", {
-            left: "KeyA", right: "KeyD", jump: "KeyW", shoot: "KeyF"
+            left: "KeyA",
+            right: "KeyD",
+            jump: "KeyW",
+            duck: "KeyS",
+            shoot: "KeyF"
           }),
           makePlayer(2, 166, "#fb7185", {
-            left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", shoot: "Enter"
+            left: "ArrowLeft",
+            right: "ArrowRight",
+            jump: "ArrowUp",
+            duck: "ArrowDown",
+            shoot: "Enter"
           })
         ];
       }
 
       function makePlayer(id, x, color, controls) {
         return {
-          id, x, y: FLOOR - 42, vx: 0, vy: 0, color, controls,
-          facing: 1, grounded: true, lives: 3, invulnerable: 0,
-          fireCooldown: 0, muzzleFlash: 0, weapon: "RIFLE", score: 0, alive: true
+          id,
+          x,
+          y: FLOOR - 42,
+          vx: 0,
+          vy: 0,
+          color,
+          controls,
+          facing: 1,
+          grounded: true,
+          ducking: false,
+          lives: 3,
+          invulnerable: 0,
+          fireCooldown: 0,
+          muzzleFlash: 0,
+          weapon: "R",
+          score: 0,
+          alive: true
         };
+      }
+
+      function weaponLabel(code) {
+        if (code === "S") return "S · SPREAD";
+        if (code === "L") return "L · LASER";
+        return "R · RIFLE";
       }
 
       function startLevel(nextLevel, keepPlayers) {
         level = nextLevel;
-        const keep = keepPlayers && players.length ? players : makePlayers();
+
+        const keep = keepPlayers && players.length
+          ? players
+          : makePlayers();
+
         keep.forEach((p, index) => {
           p.x = 120 + index * 46;
           p.y = FLOOR - 42;
           p.vx = 0;
           p.vy = 0;
           p.grounded = true;
-          p.weapon = "RIFLE";
+          p.ducking = false;
+          p.weapon = "R";
           p.fireCooldown = 0;
+          p.invulnerable = 0;
+
           if (p.lives <= 0) p.lives = 1;
           p.alive = true;
         });
+
         players = keep;
         cameraX = 0;
         bullets = [];
-        const enemyCount = 8 + nextLevel;
-        enemies = Array.from({ length: enemyCount }, (_, index) => ({
-          x: 470 + index * 195,
-          y: FLOOR - (index % 4 === 2 ? 24 : 39),
-          hp: index % 4 === 2 ? 1 : 1 + Math.floor((nextLevel - 1) / 4),
-          type: index % 4 === 0 ? "turret" : index % 4 === 2 ? "hound" : "trooper",
-          speed: index % 4 === 2 ? 1.65 + nextLevel * 0.12 : 0.55 + nextLevel * 0.045,
+
+        ambushWindows.forEach((win, i) => {
+          win.cooldown = Math.max(55, 130 - nextLevel * 5) + i * 28;
+          win.telegraph = 0;
+        });
+
+        const baseEnemies = Array.from({ length: 6 + nextLevel }, (_, index) => ({
+          x: 470 + index * 210,
+          y: FLOOR - 39,
+          vx: 0,
+          vy: 0,
+          grounded: true,
+          hp: 1 + Math.floor((nextLevel - 1) / 4),
+          type: index % 3 === 0 ? "turret" : "trooper",
+          speed: 0.55 + nextLevel * 0.045,
           fire: 45 + (index * 31) % 80,
           attack: 0,
           attackAnim: 0,
           facing: -1,
           alive: true
         }));
+
+        // Dogs start at trash cans eating scraps until a player comes close
+        const trashHounds = trashCans.map((can, idx) => ({
+          x: can.x + 28,
+          y: FLOOR - 24,
+          homeX: can.x + 28,
+          canX: can.x,
+          state: "feeding",
+          aggroRadius: 195,
+          vx: 0,
+          vy: 0,
+          grounded: true,
+          hp: 1,
+          type: "hound",
+          speed: 2.25 + nextLevel * 0.14,
+          fire: 999,
+          attack: 0,
+          attackAnim: 0,
+          facing: -1,
+          alive: true,
+          seed: idx * 17
+        }));
+
+        enemies = [...baseEnemies, ...trashHounds];
+
         capsules = [
-          { x: 620, y: 284, type: "NOVA", active: true },
-          { x: 1440, y: 284, type: "PULSE", active: true }
+          { x: 640, y: 268, baseY: 268, type: "S", active: true },
+          { x: 1460, y: 268, baseY: 268, type: "L", active: true }
         ];
+
         const bossX = 2700 + nextLevel * 110;
+
         boss = {
-          x: bossX, y: FLOOR - 145, w: 104, h: 125,
-          hp: 30 + nextLevel * 11, maxHp: 30 + nextLevel * 11, fire: 64
+          x: bossX,
+          y: FLOOR - 148,
+          w: 112,
+          h: 128,
+          hp: 30 + nextLevel * 11,
+          maxHp: 30 + nextLevel * 11,
+          fire: 64
         };
+
         levelTransition = 0;
         banner = `SECTOR ${nextLevel} // ${STAGES[nextLevel - 1]}`;
         messageTimer = 150;
@@ -350,9 +559,34 @@
 
       function updateHud() {
         const aliveCount = players.filter((p) => p.lives > 0).length;
-        stageHud.innerHTML = `${STAGES[level - 1] || "MISSION COMPLETE"}<small>SECTOR ${level} / 10 · ${aliveCount ? "TEAM LIVES: " + players.reduce((sum, p) => sum + p.lives, 0) : "SQUAD DOWN"}</small>`;
-        playerOneHud.innerHTML = `P1 <strong>${players[0] ? "♥".repeat(players[0].lives) || "DOWN" : "READY"}</strong><br><span style="color:#7f94b1">${players[0] ? players[0].weapon : "WASD + F"}</span>`;
-        playerTwoHud.innerHTML = `P2 <strong>${players[1] ? "♥".repeat(players[1].lives) || "DOWN" : "READY"}</strong><br><span style="color:#7f94b1">${players[1] ? players[1].weapon : "ARROWS + ENTER"}</span>`;
+
+        stageHud.innerHTML =
+          `${STAGES[level - 1] || "MISSION COMPLETE"}<small>` +
+          `SECTOR ${level} / 10 · ${
+            aliveCount
+              ? "TEAM LIVES: " + players.reduce((sum, p) => sum + p.lives, 0)
+              : "SQUAD DOWN"
+          }</small>`;
+
+        playerOneHud.innerHTML =
+          `P1 <strong>${
+            players[0]
+              ? "♥".repeat(players[0].lives) || "DOWN"
+              : "READY"
+          }</strong><br>` +
+          `<span style="color:#facc15">${
+            players[0] ? weaponLabel(players[0].weapon) : "WASD + F"
+          }</span>`;
+
+        playerTwoHud.innerHTML =
+          `P2 <strong>${
+            players[1]
+              ? "♥".repeat(players[1].lives) || "DOWN"
+              : "READY"
+          }</strong><br>` +
+          `<span style="color:#facc15">${
+            players[1] ? weaponLabel(players[1].weapon) : "ARROWS + ENTER"
+          }</span>`;
       }
 
       function beginMission() {
@@ -366,22 +600,26 @@
 
       function showOverlay(kind) {
         overlay.hidden = false;
+
         if (kind === "pause") {
           overlayEyebrow.textContent = "MISSION PAUSED";
-          overlayTitle.innerHTML = "TAKE A BREATHER.";
-          overlayMessage.textContent = "Your squad is holding position. Resume whenever you're ready.";
+          overlayTitle.innerHTML = "HOLD POSITION.";
+          overlayMessage.textContent =
+            "Squad standing by. Resume when ready to breach.";
           startButton.textContent = "RESUME MISSION";
           startButton.onclick = resumeMission;
         } else if (kind === "gameover") {
-          overlayEyebrow.textContent = "SQUAD STATUS // DEFEATED";
-          overlayTitle.innerHTML = "MISSION FAILED.";
-          overlayMessage.textContent = "The Vanguard will regroup. Try again and watch each other's backs.";
+          overlayEyebrow.textContent = "SQUAD STATUS // WIPED OUT";
+          overlayTitle.innerHTML = "GAME OVER.";
+          overlayMessage.textContent =
+            "Red Falcon Command lost contact. Redeploy and watch your flanks.";
           startButton.textContent = "REDEPLOY SQUAD";
           startButton.onclick = beginMission;
         } else if (kind === "victory") {
-          overlayEyebrow.textContent = "ALL SECTORS CLEARED";
-          overlayTitle.innerHTML = "EARTH IS SAFE.";
-          overlayMessage.textContent = "The Sovereign Nexus is destroyed. Your squad made it through all ten sectors.";
+          overlayEyebrow.textContent = "ALL 10 SECTORS CLEARED";
+          overlayTitle.innerHTML = "MISSION ACCOMPLISHED.";
+          overlayMessage.textContent =
+            "The Sovereign Nexus is shattered. Your squad conquered every sector.";
           startButton.textContent = "PLAY AGAIN";
           startButton.onclick = beginMission;
         }
@@ -390,8 +628,8 @@
       function resumeMission() {
         mode = "playing";
         overlay.hidden = true;
-        startButton.onclick = null;
         lastTime = performance.now();
+        accumulator = 0;
       }
 
       function pauseMission() {
@@ -405,69 +643,156 @@
 
       function firePlayer(p) {
         if (p.fireCooldown > 0 || p.lives <= 0) return;
-        const speed = p.weapon === "PULSE" ? 13 : 10;
-        const baseY = p.y + 19;
-        const muzzleX = p.x + (p.facing > 0 ? 28 : -6);
-        const directions = p.weapon === "NOVA" ? [-0.28, -0.14, 0, 0.14, 0.28] : [0];
-        for (const angle of directions) {
+
+        const isLaser = p.weapon === "L";
+        const isSpread = p.weapon === "S";
+        const speed = isLaser ? 14 : 10.5;
+        const baseY = p.ducking ? p.y + 28 : p.y + 19;
+        const muzzleX = p.x + (p.facing > 0 ? 30 : -8);
+
+        const angles = isSpread
+          ? [-0.28, -0.14, 0, 0.14, 0.28]
+          : [0];
+
+        for (const angle of angles) {
           bullets.push({
-            x: muzzleX, y: baseY, vx: Math.cos(angle) * speed * p.facing,
-            vy: Math.sin(angle) * speed, owner: "player", damage: p.weapon === "PULSE" ? 3 : 1,
-            color: p.weapon === "PULSE" ? "#67e8f9" : p.weapon === "NOVA" ? "#fb923c" : "#fde047",
-            radius: p.weapon === "PULSE" ? 4 : 3
+            x: muzzleX,
+            y: baseY,
+            vx: Math.cos(angle) * speed * p.facing,
+            vy: Math.sin(angle) * speed,
+            owner: "player",
+            damage: isLaser ? 3 : 1,
+            color: isLaser
+              ? "#38bdf8"
+              : isSpread
+                ? "#facc15"
+                : "#fde047",
+            radius: isLaser ? 4 : 3,
+            laser: isLaser
           });
         }
-        p.fireCooldown = p.weapon === "PULSE" ? 16 : 10;
+
+        p.fireCooldown = isLaser ? 15 : 10;
         p.muzzleFlash = 4;
       }
 
-      function fireEnemy(x, y, target, spread = 0, color = "#fb4d62") {
+      function fireEnemy(x, y, target, spread = 0, color = "#fb4d62", levelShotY = null) {
         if (!target) return;
-        const angle = Math.atan2(target.y + 20 - y, target.x + 12 - x) + spread;
+
+        const targetY = levelShotY !== null ? levelShotY : target.y + 20;
+        const angle =
+          Math.atan2(
+            targetY - y,
+            target.x + 12 - x
+          ) + spread;
+
         const speed = 3.5 + level * 0.16;
+
         bullets.push({
-          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          owner: "enemy", damage: 1, color, radius: 4
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          owner: "enemy",
+          damage: 1,
+          color,
+          radius: 4,
+          laser: false
+        });
+      }
+
+      function spawnFromWindow(win, alive) {
+        const target = alive.reduce((nearest, p) =>
+          Math.abs(p.x - win.x) < Math.abs(nearest.x - win.x) ? p : nearest,
+        alive[0]);
+
+        const leapDir = target && target.x < win.x ? -1 : 1;
+
+        enemies.push({
+          x: win.x,
+          y: win.y,
+          vx: leapDir * 2.1,
+          vy: -6.8,
+          grounded: false,
+          hp: 1 + Math.floor((level - 1) / 4),
+          type: "trooper",
+          speed: 0.7 + level * 0.05,
+          fire: 55 + Math.floor(Math.random() * 45),
+          attack: 0,
+          attackAnim: 0,
+          facing: leapDir,
+          alive: true
         });
       }
 
       function updatePlayer(p) {
         if (p.lives <= 0) return;
+
         if (p.invulnerable > 0) p.invulnerable--;
         if (p.fireCooldown > 0) p.fireCooldown--;
         if (p.muzzleFlash > 0) p.muzzleFlash--;
+
+        const wantDuck = keys.has(p.controls.duck);
+        p.ducking = wantDuck && p.grounded;
+
         const movingLeft = keys.has(p.controls.left);
         const movingRight = keys.has(p.controls.right);
-        p.vx = (Number(movingRight) - Number(movingLeft)) * 4.1;
+
+        const moveSpeed = p.ducking ? 1.8 : 4.2;
+        p.vx = (Number(movingRight) - Number(movingLeft)) * moveSpeed;
+
         if (p.vx) p.facing = Math.sign(p.vx);
 
         if (keys.has(p.controls.jump) && p.grounded) {
-          p.vy = -11.2;
+          p.vy = -11.4;
           p.grounded = false;
+          p.ducking = false;
         }
-        if (keys.has(p.controls.shoot)) firePlayer(p);
+
+        if (keys.has(p.controls.shoot)) {
+          firePlayer(p);
+        }
 
         const oldY = p.y;
+
         p.x += p.vx;
         p.y += p.vy;
         p.vy += 0.55;
         p.grounded = false;
+
         if (p.y + 42 >= FLOOR) {
           p.y = FLOOR - 42;
           p.vy = 0;
           p.grounded = true;
         }
+
         for (const platform of platforms) {
-          if (p.vy >= 0 && oldY + 42 <= platform.y && p.y + 42 >= platform.y &&
-              p.x + 24 > platform.x && p.x < platform.x + platform.w) {
+          if (
+            p.vy >= 0 &&
+            oldY + 42 <= platform.y &&
+            p.y + 42 >= platform.y &&
+            p.x + 24 > platform.x &&
+            p.x < platform.x + platform.w
+          ) {
             p.y = platform.y - 42;
             p.vy = 0;
             p.grounded = true;
           }
         }
-        p.x = Math.max(cameraX + 8, Math.min(cameraX + WIDTH - 34, p.x));
+
+        p.ducking = wantDuck && p.grounded;
+
+        p.x = Math.max(
+          cameraX + 8,
+          Math.min(cameraX + WIDTH - 34, p.x)
+        );
+
         for (const cap of capsules) {
-          if (cap.active && Math.abs(p.x + 12 - cap.x) < 30 && Math.abs(p.y + 20 - cap.y) < 38) {
+          if (
+            cap.active &&
+            Math.abs(p.x + 12 - cap.x) < 32 &&
+            Math.abs(p.y + 20 - cap.y) < 36
+          ) {
             cap.active = false;
             p.weapon = cap.type;
             updateHud();
@@ -477,20 +802,34 @@
 
       function hurtPlayer(p) {
         if (p.invulnerable > 0 || p.lives <= 0) return;
+
         p.lives--;
-        p.weapon = "RIFLE";
+        p.weapon = "R";
+        p.ducking = false;
         p.invulnerable = 100;
+
         if (p.lives <= 0) p.alive = false;
+
         updateHud();
       }
 
       function update() {
         if (mode !== "playing") return;
+
         frame++;
+
         if (messageTimer > 0) messageTimer--;
+
         players.forEach(updatePlayer);
 
+        for (const cap of capsules) {
+          if (cap.active) {
+            cap.y = cap.baseY + Math.sin(frame * 0.07 + cap.x * 0.01) * 10;
+          }
+        }
+
         const alive = players.filter((p) => p.lives > 0);
+
         if (!alive.length) {
           mode = "gameover";
           showOverlay("gameover");
@@ -498,47 +837,135 @@
         }
 
         const leadX = Math.max(...alive.map((p) => p.x));
-        cameraX = Math.max(0, Math.min(boss.x - WIDTH + 180, leadX - WIDTH * 0.38));
+
+        cameraX = Math.max(
+          0,
+          Math.min(
+            boss.x - WIDTH + 180,
+            leadX - WIDTH * 0.38
+          )
+        );
+
+        for (const win of ambushWindows) {
+          if (win.x > cameraX + 40 && win.x < cameraX + WIDTH - 40) {
+            if (win.telegraph > 0) {
+              win.telegraph--;
+              if (win.telegraph === 0) {
+                spawnFromWindow(win, alive);
+                win.cooldown = Math.max(95, 210 - level * 8);
+              }
+            } else if (win.cooldown > 0) {
+              win.cooldown--;
+              if (win.cooldown === 0) {
+                win.telegraph = 28;
+              }
+            }
+          }
+        }
 
         for (const enemy of enemies) {
           if (!enemy.alive) continue;
-          if (enemy.type === "hound") {
+
+          if (!enemy.grounded) {
+            enemy.x += enemy.vx;
+            enemy.y += enemy.vy;
+            enemy.vy += 0.52;
+
+            const groundTargetY = FLOOR - (enemy.type === "hound" ? 24 : 39);
+            if (enemy.y >= groundTargetY) {
+              enemy.y = groundTargetY;
+              enemy.vy = 0;
+              enemy.vx = 0;
+              enemy.grounded = true;
+            }
+          } else if (enemy.type === "hound") {
             if (enemy.attackAnim > 0) enemy.attackAnim--;
-            const target = alive.reduce((nearest, p) =>
-              Math.abs(p.x - enemy.x) < Math.abs(nearest.x - enemy.x) ? p : nearest, alive[0]);
-            const dx = target.x + 12 - enemy.x;
-            enemy.facing = Math.sign(dx) || enemy.facing;
-            if (Math.abs(dx) < 510) {
+
+            const nearest = alive.reduce((best, p) =>
+              Math.abs(p.x - enemy.x) < Math.abs(best.x - enemy.x) ? p : best,
+            alive[0]);
+
+            const dx = nearest.x + 12 - enemy.x;
+            const dy = Math.abs((nearest.y + 42) - FLOOR);
+            const aggroRange = enemy.aggroRadius || 195;
+
+            if (enemy.state === "feeding") {
+              // Stay by the trash can eating until a player gets close
+              enemy.x = enemy.homeX;
+              enemy.facing = enemy.canX < enemy.x ? -1 : 1;
+
+              if (Math.abs(dx) < aggroRange && dy < 95) {
+                enemy.state = "chasing";
+                enemy.vy = -5.2;
+                enemy.grounded = false;
+              }
+            } else {
+              enemy.facing = Math.sign(dx) || enemy.facing;
               enemy.x += Math.sign(dx) * enemy.speed;
+
               if (enemy.attack > 0) enemy.attack--;
-              if (Math.abs(dx) < 37 && enemy.attack === 0 &&
-                  Math.abs((target.y + 33) - (enemy.y + 18)) < 45) {
-                hurtPlayer(target);
-                enemy.attack = 70;
-                enemy.attackAnim = 12;
-                enemy.x -= enemy.facing * 28;
+
+              const playerBottom = nearest.y + 42;
+              if (
+                Math.abs(dx) < 38 &&
+                enemy.attack === 0 &&
+                Math.abs(playerBottom - (enemy.y + 24)) < 42
+              ) {
+                hurtPlayer(nearest);
+                enemy.attack = 65;
+                enemy.attackAnim = 14;
+                enemy.x -= enemy.facing * 26;
               }
             }
           } else if (enemy.type === "trooper") {
             enemy.x -= enemy.speed;
-            if (enemy.x < cameraX - 30) enemy.alive = false;
+
+            if (enemy.x < cameraX - 30) {
+              enemy.alive = false;
+            }
           }
+
           enemy.fire--;
-          if (enemy.type !== "hound" && enemy.fire <= 0 &&
-              enemy.x > cameraX - 20 && enemy.x < cameraX + WIDTH + 20) {
+
+          if (
+            enemy.type !== "hound" &&
+            enemy.fire <= 0 &&
+            enemy.x > cameraX - 20 &&
+            enemy.x < cameraX + WIDTH + 20
+          ) {
             const target = alive.reduce((nearest, p) =>
-              Math.abs(p.x - enemy.x) < Math.abs(nearest.x - enemy.x) ? p : nearest, alive[0]);
-            fireEnemy(enemy.x, enemy.y + 12, target);
-            enemy.fire = 84 + Math.random() * 55 - level * 3;
+              Math.abs(p.x - enemy.x) <
+              Math.abs(nearest.x - enemy.x)
+                ? p
+                : nearest,
+            alive[0]);
+
+            const shotY = enemy.type === "turret" ? FLOOR - 26 : enemy.y + 12;
+            const aimY = enemy.type === "turret" ? FLOOR - 26 : null;
+            fireEnemy(enemy.x - 16, shotY, target, 0, "#fb4d62", aimY);
+
+            enemy.fire =
+              84 + Math.random() * 55 - level * 3;
           }
         }
 
         if (boss.x < cameraX + WIDTH - 85 && boss.hp > 0) {
           boss.fire--;
+
           if (boss.fire <= 0) {
-            const target = alive[Math.floor(Math.random() * alive.length)];
-            [-0.34, -0.17, 0, 0.17, 0.34].forEach((spread) =>
-              fireEnemy(boss.x, boss.y + 58, target, spread, "#f472b6"));
+            const target =
+              alive[Math.floor(Math.random() * alive.length)];
+
+            [-0.34, -0.17, 0, 0.17, 0.34].forEach((spread) => {
+              fireEnemy(
+                boss.x,
+                boss.y + 58,
+                target,
+                spread,
+                "#f472b6"
+              );
+            });
+
             boss.fire = Math.max(34, 88 - level * 4);
           }
         }
@@ -547,41 +974,100 @@
           bullet.x += bullet.vx;
           bullet.y += bullet.vy;
         }
+
         bullets = bullets.filter((bullet) => {
-          if (bullet.x < cameraX - 60 || bullet.x > cameraX + WIDTH + 60 ||
-              bullet.y < -20 || bullet.y > HEIGHT + 30) return false;
+          if (
+            bullet.x < cameraX - 60 ||
+            bullet.x > cameraX + WIDTH + 60 ||
+            bullet.y < -20 ||
+            bullet.y > HEIGHT + 30
+          ) {
+            return false;
+          }
+
           if (bullet.owner === "player") {
-            for (const enemy of enemies) {
-              if (enemy.alive && Math.abs(bullet.x - enemy.x) < 23 && Math.abs(bullet.y - (enemy.y + 18)) < 27) {
-                enemy.hp -= bullet.damage;
-                if (enemy.hp <= 0) {
-                  enemy.alive = false;
-                  const shooter = players.find((p) => p.lives > 0 && Math.abs(p.x - bullet.x) < 90);
-                  if (shooter) shooter.score += 100;
+            for (const cap of capsules) {
+              if (
+                cap.active &&
+                Math.abs(bullet.x - cap.x) < 22 &&
+                Math.abs(bullet.y - cap.y) < 18
+              ) {
+                cap.active = false;
+                const shooter = players.find((p) =>
+                  p.lives > 0 &&
+                  Math.abs(p.x - bullet.x) < 380
+                ) || alive[0];
+                if (shooter) {
+                  shooter.weapon = cap.type;
+                  shooter.score += 250;
                 }
+                updateHud();
                 return false;
               }
             }
-            if (boss.hp > 0 && bullet.x > boss.x && bullet.x < boss.x + boss.w &&
-                bullet.y > boss.y && bullet.y < boss.y + boss.h) {
+
+            for (const enemy of enemies) {
+              if (
+                enemy.alive &&
+                Math.abs(bullet.x - enemy.x) < 24 &&
+                Math.abs(bullet.y - (enemy.y + 18)) < 27
+              ) {
+                enemy.hp -= bullet.damage;
+
+                if (enemy.hp <= 0) {
+                  enemy.alive = false;
+
+                  const shooter = players.find((p) =>
+                    p.lives > 0 &&
+                    Math.abs(p.x - bullet.x) < 120
+                  );
+
+                  if (shooter) shooter.score += 100;
+                }
+
+                return false;
+              }
+            }
+
+            if (
+              boss.hp > 0 &&
+              bullet.x > boss.x &&
+              bullet.x < boss.x + boss.w &&
+              bullet.y > boss.y &&
+              bullet.y < boss.y + boss.h
+            ) {
               boss.hp -= bullet.damage;
               return false;
             }
           } else {
             for (const p of alive) {
-              if (Math.abs(bullet.x - (p.x + 12)) < 17 && Math.abs(bullet.y - (p.y + 20)) < 24) {
+              if (p.invulnerable > 0) continue;
+
+              const hitTop = p.ducking ? p.y + 22 : p.y + 4;
+              const hitBottom = p.y + 42;
+              const hitCenterY = (hitTop + hitBottom) / 2;
+              const halfH = (hitBottom - hitTop) / 2;
+
+              if (
+                Math.abs(bullet.x - (p.x + 12)) < 15 &&
+                Math.abs(bullet.y - hitCenterY) < halfH
+              ) {
                 hurtPlayer(p);
                 return false;
               }
             }
           }
+
           return true;
         });
 
         if (boss.hp <= 0 && levelTransition === 0) {
           levelTransition = 120;
-          banner = level === 10 ? "SOVEREIGN NEXUS DESTROYED" : "SECTOR CLEARED";
+          banner = level === 10
+            ? "SOVEREIGN NEXUS DESTROYED"
+            : "SECTOR CLEARED";
         }
+
         if (levelTransition > 0 && --levelTransition === 0) {
           if (level >= 10) {
             mode = "victory";
@@ -590,418 +1076,504 @@
             startLevel(level + 1, true);
           }
         }
+
         updateHud();
       }
 
+      function drawTrashCans() {
+        for (const can of trashCans) {
+          const x = Math.round(can.x - cameraX);
+          const y = Math.round(can.y);
+          if (x < -60 || x > WIDTH + 60) continue;
+
+          ctx.save();
+          ctx.translate(x, y);
+
+          // Overflowing scraps on top
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(4, -5, 6, 5);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(12, -7, 7, 7);
+          ctx.fillStyle = "#22c55e";
+          ctx.fillRect(20, -4, 5, 4);
+
+          // Metal bin body
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(0, 0, can.w, can.h);
+
+          // Ridges & rim
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillRect(-2, 0, can.w + 4, 4);
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(4, 9, can.w - 8, 3);
+          ctx.fillRect(4, 18, can.w - 8, 3);
+          ctx.fillRect(4, 27, can.w - 8, 3);
+
+          ctx.restore();
+        }
+      }
+
       function drawBackground() {
-        const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-        gradient.addColorStop(0, "#122e3c");
-        gradient.addColorStop(0.42, "#316d72");
-        gradient.addColorStop(0.72, "#66865c");
-        gradient.addColorStop(1, "#282b20");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        ctx.fillStyle = "#081826";
+        ctx.fillRect(0, 0, WIDTH, 140);
+        ctx.fillStyle = "#0f293a";
+        ctx.fillRect(0, 140, WIDTH, 120);
+        ctx.fillStyle = "#173b36";
+        ctx.fillRect(0, 260, WIDTH, FLOOR - 260);
 
-        const sun = ctx.createRadialGradient(716, 110, 4, 716, 110, 180);
-        sun.addColorStop(0, "rgba(251, 221, 143, .72)");
-        sun.addColorStop(.3, "rgba(232, 191, 107, .25)");
-        sun.addColorStop(1, "rgba(232, 191, 107, 0)");
-        ctx.fillStyle = sun;
-        ctx.fillRect(520, 0, 390, 320);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(692, 66, 56, 56);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(700, 74, 40, 40);
 
-        for (let layer = 0; layer < 3; layer++) {
-          const parallax = .08 + layer * .12;
-          const offset = (cameraX * parallax) % 620;
-          ctx.fillStyle = ["#507568", "#315747", "#1a392e"][layer];
-          ctx.beginPath();
-          ctx.moveTo(-20, FLOOR);
-          for (let x = -620; x <= WIDTH + 620; x += 50) {
-            const wx = x - offset;
-            const y = 206 + layer * 50 + Math.sin((x + layer * 90) * .014) * 31 +
-              Math.sin((x - layer * 40) * .031) * 14;
-            ctx.lineTo(wx, y);
-          }
-          ctx.lineTo(WIDTH + 20, FLOOR);
-          ctx.closePath();
-          ctx.fill();
+        const ridgeOffset = (cameraX * 0.14) % 320;
+        ctx.fillStyle = "#132c28";
+        for (let i = -2; i < 6; i++) {
+          const rx = i * 320 - ridgeOffset;
+          ctx.fillRect(rx, 240, 160, FLOOR - 240);
+          ctx.fillRect(rx + 40, 206, 80, 34);
+          ctx.fillRect(rx + 180, 224, 110, FLOOR - 224);
         }
 
-        // Distant fortifications and watch towers give the jungle a readable horizon.
-        const towerOffset = (cameraX * .2) % 410;
-        for (let i = -1; i < 5; i++) {
-          const x = i * 410 - towerOffset;
-          ctx.fillStyle = "#34493e";
-          ctx.fillRect(x + 154, 226, 72, 152);
-          ctx.fillStyle = "#78806b";
-          ctx.fillRect(x + 144, 215, 92, 15);
-          ctx.fillStyle = "#1b302a";
-          ctx.fillRect(x + 176, 249, 28, 54);
-          ctx.fillRect(x + 177, 321, 27, 57);
-          ctx.fillStyle = "#a8986d";
-          ctx.fillRect(x + 159, 234, 7, 136);
-          ctx.fillRect(x + 216, 234, 6, 136);
+        const bunkerOffset = (cameraX * 0.25) % 440;
+        for (let i = -1; i < 4; i++) {
+          const bx = i * 440 - bunkerOffset;
+
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(bx + 150, 250, 96, FLOOR - 250);
+
+          ctx.fillStyle = "#64748b";
+          ctx.fillRect(bx + 142, 240, 112, 12);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(bx + 164, 272, 22, 10);
+          ctx.fillRect(bx + 210, 272, 22, 10);
+          ctx.fillRect(bx + 182, 316, 32, FLOOR - 316);
+
+          ctx.fillStyle = "#991b1b";
+          ctx.fillRect(bx + 150, 300, 96, 5);
         }
 
-        // Layered tree trunks, broad canopies, and hanging vines.
-        const jungleOffset = (cameraX * 0.18) % 220;
-        for (let i = -2; i < 8; i++) {
-          const x = i * 220 - jungleOffset;
-          const height = 135 + Math.abs(i * 47 % 112);
-          ctx.fillStyle = "#332b20";
-          ctx.fillRect(x + 88, FLOOR - height, 19, height);
-          ctx.fillStyle = "#766044";
-          ctx.fillRect(x + 92, FLOOR - height + 25, 4, height - 28);
-          ctx.fillStyle = "#173e2c";
-          ctx.fillRect(x + 82, FLOOR - height + 68, 4, 70);
-          ctx.fillRect(x + 104, FLOOR - height + 87, 4, 58);
-          const leaves = [
-            [52, 48, 50], [99, 18, 59], [145, 53, 54],
-            [32, 87, 39], [160, 94, 43], [78, 82, 57]
-          ];
-          for (const [lx, ly, radius] of leaves) {
-            ctx.fillStyle = (Math.floor(lx + i) % 2) ? "#245333" : "#31623a";
-            ctx.beginPath();
-            ctx.ellipse(x + lx, FLOOR - height + ly, radius, 25 + radius * .25,
-              Math.sin(i + lx) * .25, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "rgba(130, 152, 72, .45)";
-            ctx.beginPath();
-            ctx.ellipse(x + lx - 8, FLOOR - height + ly - 8, radius * .55, 5,
-              -.28, 0, Math.PI * 2);
-            ctx.fill();
+        for (const win of ambushWindows) {
+          const wx = Math.round(win.x - cameraX);
+          const wy = Math.round(win.y);
+          if (wx < -80 || wx > WIDTH + 80) continue;
+
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(wx - 22, wy - 16, 44, 34);
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(wx - 22, wy - 16, 44, 34);
+
+          const isAlert = win.telegraph > 0;
+          ctx.fillStyle = isAlert
+            ? (Math.floor(frame / 3) % 2 === 0 ? "#ef4444" : "#facc15")
+            : "#090d16";
+          ctx.fillRect(wx - 16, wy - 10, 32, 22);
+
+          if (isAlert) {
+            ctx.fillStyle = "#fef08a";
+            ctx.font = "bold 10px Courier New";
+            ctx.textAlign = "center";
+            ctx.fillText("GO!", wx, wy - 20);
           }
         }
 
-        // Dark, uneven earth bank; the bright grass lip separates footing from the playfield.
-        ctx.fillStyle = "#473c27";
+        const jungleOffset = (cameraX * 0.2) % 210;
+        for (let i = -2; i < 7; i++) {
+          const jx = i * 210 - jungleOffset;
+          const th = 140 + ((Math.abs(i * 53)) % 95);
+
+          ctx.fillStyle = "#3f2d1d";
+          ctx.fillRect(jx + 76, FLOOR - th, 16, th);
+          ctx.fillStyle = "#6b4c2e";
+          ctx.fillRect(jx + 80, FLOOR - th + 8, 5, th - 8);
+
+          ctx.fillStyle = "#14532d";
+          ctx.fillRect(jx + 34, FLOOR - th - 14, 100, 16);
+          ctx.fillRect(jx + 18, FLOOR - th + 2, 132, 16);
+          ctx.fillStyle = "#22c55e";
+          ctx.fillRect(jx + 44, FLOOR - th - 10, 80, 6);
+          ctx.fillRect(jx + 26, FLOOR - th + 6, 42, 5);
+        }
+
+        ctx.fillStyle = "#3b2818";
         ctx.fillRect(0, FLOOR, WIDTH, HEIGHT - FLOOR);
-        ctx.fillStyle = "#69833d";
-        ctx.fillRect(0, FLOOR, WIDTH, 7);
-        ctx.fillStyle = "#9caa50";
-        ctx.fillRect(0, FLOOR, WIDTH, 2);
-        for (let x = -((cameraX * .8) % 38); x < WIDTH; x += 38) {
-          const soilY = FLOOR + 15 + Math.abs(Math.sin((x + cameraX) * .045)) * 55;
-          ctx.fillStyle = "#302b20";
-          ctx.fillRect(x, soilY, 20 + (x % 11), 4);
-          ctx.fillStyle = "#5b4a2d";
-          ctx.fillRect(x + 9, soilY + 13, 9, 3);
-          ctx.fillStyle = "#798b43";
-          ctx.fillRect(x + 3, FLOOR + 8, 2, 8);
-          ctx.fillRect(x + 23, FLOOR + 9, 2, 6);
+
+        ctx.fillStyle = "#166534";
+        ctx.fillRect(0, FLOOR, WIDTH, 8);
+
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(0, FLOOR, WIDTH, 3);
+
+        const gridStep = 48;
+        const gxStart = -(cameraX % gridStep);
+        ctx.fillStyle = "#24170d";
+        for (let gx = gxStart; gx < WIDTH; gx += gridStep) {
+          ctx.fillRect(gx, FLOOR + 8, 2, HEIGHT - FLOOR);
         }
+        ctx.fillRect(0, FLOOR + 38, WIDTH, 2);
 
         for (const platform of platforms) {
           const x = platform.x - cameraX;
           if (x + platform.w < 0 || x > WIDTH) continue;
-          ctx.fillStyle = "#5b4931";
-          ctx.fillRect(x, platform.y, platform.w, 17);
-          ctx.fillStyle = "#8b7044";
+
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(x, platform.y, platform.w, 16);
+
+          ctx.fillStyle = "#94a3b8";
           ctx.fillRect(x, platform.y, platform.w, 4);
-          ctx.fillStyle = "#302a20";
-          for (let plank = 12; plank < platform.w; plank += 32) {
-            ctx.fillRect(x + plank, platform.y + 5, 2, 11);
+
+          ctx.fillStyle = "#1e293b";
+          for (let px = 14; px < platform.w; px += 28) {
+            ctx.fillRect(x + px, platform.y + 4, 3, 12);
           }
-          ctx.fillStyle = "#313127";
-          ctx.fillRect(x + 9, platform.y + 17, 7, FLOOR - platform.y - 17);
-          ctx.fillRect(x + platform.w - 16, platform.y + 17, 7, FLOOR - platform.y - 17);
+
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(x + 12, platform.y + 16, 8, FLOOR - platform.y - 16);
+          ctx.fillRect(x + platform.w - 20, platform.y + 16, 8, FLOOR - platform.y - 16);
+        }
+      }
+
+      function drawCapsules() {
+        for (const cap of capsules) {
+          if (!cap.active) continue;
+
+          const x = Math.round(cap.x - cameraX);
+          const y = Math.round(cap.y);
+          if (x < -50 || x > WIDTH + 50) continue;
+
+          const wingFlap = Math.sin(frame * 0.35) * 6;
+
+          ctx.save();
+          ctx.translate(x, y);
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(-26, -6 + wingFlap * 0.5, 14, 5);
+          ctx.fillRect(12, -6 - wingFlap * 0.5, 14, 5);
+
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(-22, -2 + wingFlap, 10, 4);
+          ctx.fillRect(12, -2 - wingFlap, 10, 4);
+
+          ctx.fillStyle = cap.type === "L" ? "#0369a1" : "#b91c1c";
+          ctx.fillRect(-12, -10, 24, 20);
+
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-12, -10, 24, 20);
+
+          ctx.fillStyle = "#fef08a";
+          ctx.font = "bold 12px Courier New";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(cap.type, 0, 1);
+
+          ctx.restore();
         }
       }
 
       function drawSoldier(p) {
-        const x = p.x - cameraX;
-        if (p.lives <= 0 || (p.invulnerable > 0 && Math.floor(p.invulnerable / 5) % 2 === 0)) return;
-        const step = Math.abs(p.vx) > 0 ? Math.sin(frame * 0.24) * 3 : 0;
-        ctx.save();
-        ctx.translate(x + 12, p.y);
-        if (p.facing < 0) ctx.scale(-1, 1);
-        ctx.fillStyle = p.id === 1 ? "#d8c18a" : "#cf9b78";
-        ctx.fillRect(-7, 0, 16, 10);
-        ctx.fillStyle = "#b52022";
-        ctx.fillRect(-9, 2, 20, 4);
-        ctx.fillStyle = "#0b5a38";
-        ctx.fillRect(-10, 10, 22, 20);
-        ctx.fillStyle = "#123f2c";
-        ctx.fillRect(-12, 14, 5, 12);
-        ctx.fillRect(9, 14, 5, 12);
-        ctx.fillStyle = "#d9b45a";
-        ctx.fillRect(-7, 13, 16, 4);
-        ctx.fillStyle = "#4a3421";
-        ctx.fillRect(-9, 29 + step, 8, 12 - step);
-        ctx.fillRect(3, 29 - step, 8, 12 + step);
-        ctx.fillStyle = "#68563b";
-        ctx.fillRect(7, 16, 8, 8);
-        ctx.fillStyle = "#343934";
-        ctx.fillRect(12, 19, 20, 5);
-        ctx.fillStyle = "#aeb5a5";
-        ctx.fillRect(29, 19, 7, 5);
-        ctx.fillStyle = "#202020";
-        ctx.fillRect(12, 17, 10, 3);
-        if (p.muzzleFlash > 0) {
-          ctx.fillStyle = "#fff3ae";
-          ctx.beginPath();
-          ctx.moveTo(36, 16);
-          ctx.lineTo(47, 21);
-          ctx.lineTo(36, 27);
-          ctx.lineTo(39, 21);
-          ctx.fill();
+        const x = Math.round(p.x - cameraX);
+
+        if (
+          p.lives <= 0 ||
+          (
+            p.invulnerable > 0 &&
+            Math.floor(p.invulnerable / 5) % 2 === 0
+          )
+        ) {
+          return;
         }
+
+        const step =
+          !p.ducking && Math.abs(p.vx) > 0
+            ? Math.round(Math.sin(frame * 0.28) * 3)
+            : 0;
+
+        ctx.save();
+        ctx.translate(x + 12, Math.round(p.y));
+
+        if (p.facing < 0) ctx.scale(-1, 1);
+
+        if (p.ducking) {
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(-14, 34, 22, 8);
+
+          ctx.fillStyle = p.id === 1 ? "#15803d" : "#1d4ed8";
+          ctx.fillRect(-6, 25, 22, 10);
+
+          ctx.fillStyle = p.id === 1 ? "#f1c27d" : "#e0ac69";
+          ctx.fillRect(8, 22, 12, 9);
+
+          ctx.fillStyle = p.id === 1 ? "#dc2626" : "#2563eb";
+          ctx.fillRect(7, 23, 14, 3);
+
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(14, 28, 20, 4);
+
+          if (p.muzzleFlash > 0) {
+            ctx.fillStyle = "#fef08a";
+            ctx.fillRect(34, 26, 9, 8);
+          }
+
+          ctx.restore();
+          return;
+        }
+
+        ctx.fillStyle = p.id === 1 ? "#f1c27d" : "#e0ac69";
+        ctx.fillRect(-6, 0, 14, 10);
+
+        ctx.fillStyle = p.id === 1 ? "#dc2626" : "#2563eb";
+        ctx.fillRect(-8, 2, 18, 4);
+        ctx.fillRect(-14, 3 + Math.round(Math.sin(frame * 0.25)), 6, 3);
+
+        ctx.fillStyle = p.id === 1 ? "#15803d" : "#1d4ed8";
+        ctx.fillRect(-9, 10, 20, 19);
+
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(-7, 13, 16, 3);
+
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(-8, 29 + step, 7, 13 - step);
+        ctx.fillRect(3, 29 - step, 7, 13 + step);
+
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(8, 17, 22, 5);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(26, 18, 8, 3);
+
+        if (p.muzzleFlash > 0) {
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(34, 15, 10, 9);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(38, 17, 8, 5);
+        }
+
         ctx.restore();
       }
 
       function drawHound(enemy, screenX) {
-        const groundY = enemy.y + 24;
-        const gait = Math.sin(frame * .32 + enemy.x) * (enemy.attackAnim > 0 ? 5 : 3);
+        const groundY = Math.round(enemy.y + 24);
+        const isFeeding = enemy.state === "feeding";
+        const gait =
+          !isFeeding
+            ? Math.round(Math.sin(frame * 0.34 + enemy.x) * (enemy.attackAnim > 0 ? 5 : 3))
+            : 0;
+        const eatDip = isFeeding ? Math.round(Math.abs(Math.sin(frame * 0.22 + (enemy.seed || 0))) * 4) : 0;
+
         ctx.save();
-        ctx.translate(screenX, groundY);
+        ctx.translate(Math.round(screenX), groundY);
+
         if (enemy.facing < 0) ctx.scale(-1, 1);
-        ctx.globalAlpha = .35;
-        ctx.fillStyle = "#07110d";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 25, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
 
-        const coat = ctx.createLinearGradient(-18, -30, 18, -5);
-        coat.addColorStop(0, "#bd9670");
-        coat.addColorStop(.45, "#856248");
-        coat.addColorStop(1, "#49372e");
+        // Alert indicator when aggroed
+        if (!isFeeding) {
+          ctx.fillStyle = "#ef4444";
+          ctx.font = "bold 12px Courier New";
+          ctx.textAlign = "center";
+          ctx.fillText("!", 0, -34);
+        }
 
-        // Tail, muscular hindquarters, and articulated running legs.
-        ctx.strokeStyle = "#594333";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(-20, -18);
-        ctx.quadraticCurveTo(-31, -24, -31 + Math.sin(frame * .18) * 3, -34);
-        ctx.stroke();
-        ctx.strokeStyle = "#514038";
-        ctx.lineWidth = 6;
-        for (const legX of [-13, 5]) {
-          const stride = legX < 0 ? gait : -gait;
-          ctx.beginPath();
-          ctx.moveTo(legX, -14);
-          ctx.lineTo(legX + stride * .6, -7);
-          ctx.lineTo(legX + stride, -1);
-          ctx.stroke();
-          ctx.fillStyle = "#312920";
-          ctx.beginPath();
-          ctx.ellipse(legX + stride, -1, 5, 2, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = coat;
-        ctx.beginPath();
-        ctx.ellipse(-2, -18, 19, 10, -.12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#d1ad81";
-        ctx.beginPath();
-        ctx.ellipse(-8, -20, 7, 6, -.35, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#3e3129";
-        ctx.beginPath();
-        ctx.moveTo(7, -25);
-        ctx.quadraticCurveTo(10, -36, 18, -33);
-        ctx.lineTo(22, -24);
-        ctx.quadraticCurveTo(27, -23, 31, -18);
-        ctx.lineTo(26, -13);
-        ctx.lineTo(11, -14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#997653";
-        ctx.beginPath();
-        ctx.ellipse(22, -19, 10, 6, .08, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#d7c09a";
-        ctx.beginPath();
-        ctx.ellipse(29, -17, 5, 3, .04, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#161410";
-        ctx.beginPath();
-        ctx.arc(33, -18, 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#db3628";
-        ctx.beginPath();
-        ctx.arc(20, -25, 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#100d0b";
-        ctx.beginPath();
-        ctx.moveTo(14, -30);
-        ctx.lineTo(12, -42);
-        ctx.lineTo(22, -33);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#bc3227";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(10, -27);
-        ctx.lineTo(14, -14);
-        ctx.stroke();
-        ctx.fillStyle = "#d7ad52";
-        ctx.beginPath();
-        ctx.arc(14, -13, 2, 0, Math.PI * 2);
-        ctx.fill();
-        if (enemy.attackAnim > 0) {
-          ctx.fillStyle = "#eee1c6";
-          ctx.beginPath();
-          ctx.moveTo(26, -14);
-          ctx.lineTo(31, -12);
-          ctx.lineTo(25, -10);
-          ctx.fill();
-        }
+        // Tail
+        ctx.fillStyle = "#7c2d12";
+        ctx.fillRect(-26, -22 + eatDip * 0.5, 8, 4);
+
+        // Legs
+        ctx.fillStyle = "#451a03";
+        ctx.fillRect(-14 + gait, -12, 6, 12);
+        ctx.fillRect(4 - gait, -12, 6, 12);
+
+        // Body
+        ctx.fillStyle = "#9a3412";
+        ctx.fillRect(-16, -22 + eatDip * 0.5, 26, 12);
+        ctx.fillStyle = "#c2410c";
+        ctx.fillRect(-14, -20 + eatDip * 0.5, 22, 5);
+
+        // Head & glowing eye
+        ctx.fillStyle = "#7c2d12";
+        ctx.fillRect(6, -28 + eatDip, 16, 10);
+        ctx.fillStyle = isFeeding ? "#fde047" : "#ef4444";
+        ctx.fillRect(15, -26 + eatDip, 4, 3);
+
         ctx.restore();
       }
 
-      function draw() {
-        drawBackground();
+      function drawEnemy(enemy) {
+        if (!enemy.alive) return;
 
-        for (const cap of capsules) {
-          if (!cap.active) continue;
-          const x = cap.x - cameraX;
-          if (x < -25 || x > WIDTH + 25) continue;
-          ctx.save();
-          ctx.shadowBlur = 18;
-          ctx.shadowColor = cap.type === "NOVA" ? "#fb923c" : "#38bdf8";
-          ctx.fillStyle = cap.type === "NOVA" ? "#f97316" : "#0ea5e9";
-          ctx.beginPath();
-          ctx.arc(x, cap.y, 13 + Math.sin(frame * 0.08) * 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "#fff";
-          ctx.font = "bold 12px monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(cap.type === "NOVA" ? "N" : "P", x, cap.y + 4);
-          ctx.restore();
+        const screenX = Math.round(enemy.x - cameraX);
+        if (screenX < -60 || screenX > WIDTH + 60) return;
+
+        if (enemy.type === "hound") {
+          drawHound(enemy, screenX);
+          return;
         }
 
-        for (const enemy of enemies) {
-          if (!enemy.alive) continue;
-          const x = enemy.x - cameraX;
-          if (x < -40 || x > WIDTH + 40) continue;
-          if (enemy.type === "hound") {
-            drawHound(enemy, x);
-            continue;
-          }
-          if (enemy.type === "turret") {
-            ctx.fillStyle = "#6f6f6f";
-            ctx.fillRect(x - 6, enemy.y + 24, 39, 15);
-            ctx.fillStyle = "#d7d7bd";
-            ctx.fillRect(x + 4, enemy.y + 8, 20, 18);
-            ctx.fillStyle = "#1b1b1b";
-            ctx.fillRect(x + 17, enemy.y + 14, 24, 5);
-            ctx.fillStyle = "#a0a0a0";
-            ctx.fillRect(x - 2, enemy.y + 31, 31, 7);
-          } else {
-            ctx.fillStyle = "#9b4b28";
-            ctx.fillRect(x + 5, enemy.y + 1, 18, 10);
-            ctx.fillStyle = "#d4d0b2";
-            ctx.fillRect(x + 8, enemy.y + 3, 12, 5);
-            ctx.fillStyle = "#b52022";
-            ctx.fillRect(x + 2, enemy.y + 9, 24, 5);
-            ctx.fillStyle = "#315f35";
-            ctx.fillRect(x, enemy.y + 13, 28, 19);
-            ctx.fillStyle = "#d1a15a";
-            ctx.fillRect(x + 5, enemy.y + 15, 18, 4);
-            ctx.fillStyle = "#7a3a24";
-            ctx.fillRect(x + 2, enemy.y + 31, 8, 8);
-            ctx.fillRect(x + 18, enemy.y + 31, 8, 8);
-          }
+        ctx.save();
+        ctx.translate(screenX, Math.round(enemy.y));
+
+        if (enemy.type === "turret") {
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(-18, 18, 36, 21);
+
+          ctx.fillStyle = "#64748b";
+          ctx.fillRect(-12, 8, 24, 12);
+
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(-4, 11, 8, 5);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(-28, 12, 18, 5);
+        } else {
+          const step = Math.round(Math.sin(frame * 0.2 + enemy.x) * 2);
+
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(-7, 0, 14, 10);
+
+          ctx.fillStyle = "#b91c1c";
+          ctx.fillRect(-8, 10, 16, 18);
+
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(-7, 28 + step, 6, 11 - step);
+          ctx.fillRect(2, 28 - step, 6, 11 + step);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(-22, 16, 16, 4);
         }
 
-        if (boss.hp > 0) {
-          const x = boss.x - cameraX;
-          if (x < WIDTH + 120 && x > -140) {
-            ctx.fillStyle = "#7f1d3f";
-            ctx.fillRect(x, boss.y, boss.w, boss.h);
-            ctx.fillStyle = "#be3458";
-            ctx.fillRect(x + 10, boss.y + 9, boss.w - 20, 45);
-            ctx.fillStyle = "#fee2e2";
-            ctx.fillRect(x + 23, boss.y + 21, 12, 8);
-            ctx.fillRect(x + 68, boss.y + 21, 12, 8);
-            ctx.fillStyle = "#5b1836";
-            ctx.fillRect(x + 22, boss.y + 69, 60, 32);
-            ctx.fillStyle = "#e11d48";
-            ctx.fillRect(x - 5, boss.y + 48, 15, 43);
-            ctx.fillRect(x + boss.w - 10, boss.y + 48, 15, 43);
-            ctx.fillStyle = "#29374b";
-            ctx.fillRect(x + 9, boss.y + boss.h - 4, 28, 12);
-            ctx.fillRect(x + 67, boss.y + boss.h - 4, 28, 12);
-            ctx.fillStyle = "#29374b";
-            ctx.fillRect(x, boss.y - 17, boss.w, 8);
-            ctx.fillStyle = "#fb7185";
-            ctx.fillRect(x, boss.y - 17, boss.w * Math.max(0, boss.hp / boss.maxHp), 8);
-            ctx.fillStyle = "#fecdd3";
-            ctx.font = "bold 11px monospace";
-            ctx.textAlign = "center";
-            ctx.fillText(`SECTOR ${level} COMMANDER`, x + boss.w / 2, boss.y - 24);
-          }
-        }
+        ctx.restore();
+      }
 
-        for (const p of players) drawSoldier(p);
+      function drawBoss() {
+        if (!boss || boss.hp <= 0) return;
+
+        const screenX = Math.round(boss.x - cameraX);
+        if (screenX + boss.w < -40 || screenX > WIDTH + 40) return;
+
+        const coreGlow = Math.floor(frame / 6) % 2 === 0 ? "#fef08a" : "#ef4444";
+
+        ctx.save();
+        ctx.translate(screenX, Math.round(boss.y));
+
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(8, 14, boss.w - 16, boss.h - 14);
+
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(0, 6, boss.w, 12);
+        ctx.fillRect(0, 44, boss.w, 10);
+        ctx.fillRect(0, 84, boss.w, 10);
+
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(28, 54, 48, 28);
+        ctx.fillStyle = coreGlow;
+        ctx.fillRect(36, 60, 32, 16);
+
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-22, 62, 26, 12);
+
+        const hpRatio = Math.max(0, boss.hp / boss.maxHp);
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(0, -16, boss.w, 8);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(0, -16, Math.round(boss.w * hpRatio), 8);
+
+        ctx.restore();
+      }
+
+      function drawBullets() {
         for (const bullet of bullets) {
-          ctx.fillStyle = bullet.color;
-          ctx.shadowBlur = 9;
-          ctx.shadowColor = bullet.color;
-          ctx.beginPath();
-          ctx.arc(bullet.x - cameraX, bullet.y, bullet.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
+          const x = Math.round(bullet.x - cameraX);
+          const y = Math.round(bullet.y);
+          if (x < -30 || x > WIDTH + 30) continue;
 
-        if (messageTimer > 0) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, messageTimer / 24);
-          ctx.fillStyle = "#e2e8f0";
-          ctx.textAlign = "center";
-          ctx.font = "bold 18px monospace";
-          ctx.fillText(banner, WIDTH / 2, 82);
-          ctx.restore();
-        }
-
-        if (players.length) {
-          ctx.fillStyle = "rgba(5, 10, 19, .62)";
-          ctx.fillRect(0, 0, WIDTH, 28);
-          ctx.font = "11px monospace";
-          ctx.textAlign = "left";
-          ctx.fillStyle = players[0].color;
-          ctx.fillText(`P1  ${players[0].score.toString().padStart(5, "0")}`, 15, 18);
-          ctx.textAlign = "right";
-          ctx.fillStyle = players[1].color;
-          ctx.fillText(`P2  ${players[1].score.toString().padStart(5, "0")}`, WIDTH - 15, 18);
+          if (bullet.laser) {
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(x - 10, y - 3, 20, 6);
+            ctx.fillStyle = "#f0f9ff";
+            ctx.fillRect(x - 6, y - 1, 12, 2);
+          } else {
+            ctx.fillStyle = bullet.color;
+            ctx.fillRect(x - bullet.radius, y - bullet.radius, bullet.radius * 2, bullet.radius * 2);
+          }
         }
       }
 
-      function loop(time) {
-        const delta = Math.min(100, time - (lastTime || time));
-        lastTime = time;
-        accumulator += delta;
-        while (accumulator >= 1000 / 60) {
-          update();
-          accumulator -= 1000 / 60;
+      function drawBanner() {
+        if (messageTimer <= 0 && levelTransition <= 0) return;
+
+        ctx.save();
+        ctx.font = "bold 18px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
+        ctx.fillRect(WIDTH / 2 - 220, 42, 440, 34);
+
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(WIDTH / 2 - 220, 42, 440, 34);
+
+        ctx.fillStyle = "#facc15";
+        ctx.fillText(banner, WIDTH / 2, 65);
+        ctx.restore();
+      }
+
+      function render() {
+        drawBackground();
+        drawTrashCans();
+        drawCapsules();
+        enemies.forEach(drawEnemy);
+        drawBoss();
+        players.forEach(drawSoldier);
+        drawBullets();
+        drawBanner();
+      }
+
+      function loop(now) {
+        if (!lastTime) lastTime = now;
+        const delta = Math.min(100, now - lastTime);
+        lastTime = now;
+
+        if (mode === "playing") {
+          accumulator += delta;
+          while (accumulator >= STEP_MS) {
+            update();
+            accumulator -= STEP_MS;
+          }
         }
-        draw();
+
+        render();
         requestAnimationFrame(loop);
       }
 
       window.addEventListener("keydown", (event) => {
-        const gameKeys = [
-          "KeyA", "KeyD", "KeyW", "KeyF",
-          "ArrowLeft", "ArrowRight", "ArrowUp", "Enter", "Escape"
-        ];
-        if (gameKeys.includes(event.code)) event.preventDefault();
-        if (event.code === "Escape" && !event.repeat) {
-          pauseMission();
+        if (
+          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)
+        ) {
+          event.preventDefault();
+        }
+
+        if (event.code === "Escape") {
+          if (mode === "playing" || mode === "paused") {
+            pauseMission();
+          }
           return;
         }
+
         keys.add(event.code);
       });
-      window.addEventListener("keyup", (event) => keys.delete(event.code));
-      window.addEventListener("blur", () => keys.clear());
-      startButton.addEventListener("click", () => {
-        if (mode === "menu") beginMission();
+
+      window.addEventListener("keyup", (event) => {
+        keys.delete(event.code);
       });
 
-      startLevel(1, false);
-      mode = "menu";
+      window.addEventListener("blur", () => {
+        keys.clear();
+        if (mode === "playing") {
+          pauseMission();
+        }
+      });
+
+      startButton.onclick = beginMission;
       updateHud();
       requestAnimationFrame(loop);
     })();
