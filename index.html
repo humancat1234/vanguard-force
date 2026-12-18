@@ -252,7 +252,7 @@
       const HEIGHT = canvas.height;
       const FLOOR = 454;
       const STAGES = [
-        "CRIMSON JUNGLE", "PERIMETER TRENCH", "IRON FOUNDRY", "ACID MARSH",
+        "JUNGLE INFILTRATION", "PERIMETER TRENCH", "IRON FOUNDRY", "ACID MARSH",
         "ORBITAL ELEVATOR", "CRYO VAULT", "MAGMA CORE", "CYBER BASTION",
         "HIVE SPIRES", "SOVEREIGN NEXUS"
       ];
@@ -299,7 +299,7 @@
         return {
           id, x, y: FLOOR - 42, vx: 0, vy: 0, color, controls,
           facing: 1, grounded: true, lives: 3, invulnerable: 0,
-          fireCooldown: 0, weapon: "RIFLE", score: 0, alive: true
+          fireCooldown: 0, muzzleFlash: 0, weapon: "RIFLE", score: 0, alive: true
         };
       }
 
@@ -320,14 +320,17 @@
         players = keep;
         cameraX = 0;
         bullets = [];
-        const enemyCount = 5 + nextLevel;
+        const enemyCount = 8 + nextLevel;
         enemies = Array.from({ length: enemyCount }, (_, index) => ({
-          x: 520 + index * 215,
-          y: FLOOR - 39,
-          hp: 1 + Math.floor((nextLevel - 1) / 4),
-          type: index % 4 === 0 ? "turret" : "trooper",
-          speed: 0.45 + nextLevel * 0.025,
-          fire: 50 + (index * 37) % 100,
+          x: 470 + index * 195,
+          y: FLOOR - (index % 4 === 2 ? 24 : 39),
+          hp: index % 4 === 2 ? 1 : 1 + Math.floor((nextLevel - 1) / 4),
+          type: index % 4 === 0 ? "turret" : index % 4 === 2 ? "hound" : "trooper",
+          speed: index % 4 === 2 ? 1.65 + nextLevel * 0.12 : 0.55 + nextLevel * 0.045,
+          fire: 45 + (index * 31) % 80,
+          attack: 0,
+          attackAnim: 0,
+          facing: -1,
           alive: true
         }));
         capsules = [
@@ -337,7 +340,7 @@
         const bossX = 2700 + nextLevel * 110;
         boss = {
           x: bossX, y: FLOOR - 145, w: 104, h: 125,
-          hp: 22 + nextLevel * 8, maxHp: 22 + nextLevel * 8, fire: 80
+          hp: 30 + nextLevel * 11, maxHp: 30 + nextLevel * 11, fire: 64
         };
         levelTransition = 0;
         banner = `SECTOR ${nextLevel} // ${STAGES[nextLevel - 1]}`;
@@ -415,6 +418,7 @@
           });
         }
         p.fireCooldown = p.weapon === "PULSE" ? 16 : 10;
+        p.muzzleFlash = 4;
       }
 
       function fireEnemy(x, y, target, spread = 0, color = "#fb4d62") {
@@ -431,6 +435,7 @@
         if (p.lives <= 0) return;
         if (p.invulnerable > 0) p.invulnerable--;
         if (p.fireCooldown > 0) p.fireCooldown--;
+        if (p.muzzleFlash > 0) p.muzzleFlash--;
         const movingLeft = keys.has(p.controls.left);
         const movingRight = keys.has(p.controls.right);
         p.vx = (Number(movingRight) - Number(movingLeft)) * 4.1;
@@ -497,16 +502,34 @@
 
         for (const enemy of enemies) {
           if (!enemy.alive) continue;
-          if (enemy.type === "trooper") {
+          if (enemy.type === "hound") {
+            if (enemy.attackAnim > 0) enemy.attackAnim--;
+            const target = alive.reduce((nearest, p) =>
+              Math.abs(p.x - enemy.x) < Math.abs(nearest.x - enemy.x) ? p : nearest, alive[0]);
+            const dx = target.x + 12 - enemy.x;
+            enemy.facing = Math.sign(dx) || enemy.facing;
+            if (Math.abs(dx) < 510) {
+              enemy.x += Math.sign(dx) * enemy.speed;
+              if (enemy.attack > 0) enemy.attack--;
+              if (Math.abs(dx) < 37 && enemy.attack === 0 &&
+                  Math.abs((target.y + 33) - (enemy.y + 18)) < 45) {
+                hurtPlayer(target);
+                enemy.attack = 70;
+                enemy.attackAnim = 12;
+                enemy.x -= enemy.facing * 28;
+              }
+            }
+          } else if (enemy.type === "trooper") {
             enemy.x -= enemy.speed;
             if (enemy.x < cameraX - 30) enemy.alive = false;
           }
           enemy.fire--;
-          if (enemy.fire <= 0 && enemy.x > cameraX - 20 && enemy.x < cameraX + WIDTH + 20) {
+          if (enemy.type !== "hound" && enemy.fire <= 0 &&
+              enemy.x > cameraX - 20 && enemy.x < cameraX + WIDTH + 20) {
             const target = alive.reduce((nearest, p) =>
               Math.abs(p.x - enemy.x) < Math.abs(nearest.x - enemy.x) ? p : nearest, alive[0]);
             fireEnemy(enemy.x, enemy.y + 12, target);
-            enemy.fire = 105 + Math.random() * 70 - level * 3;
+            enemy.fire = 84 + Math.random() * 55 - level * 3;
           }
         }
 
@@ -514,7 +537,8 @@
           boss.fire--;
           if (boss.fire <= 0) {
             const target = alive[Math.floor(Math.random() * alive.length)];
-            [-0.2, 0, 0.2].forEach((spread) => fireEnemy(boss.x, boss.y + 58, target, spread, "#f472b6"));
+            [-0.34, -0.17, 0, 0.17, 0.34].forEach((spread) =>
+              fireEnemy(boss.x, boss.y + 58, target, spread, "#f472b6"));
             boss.fire = Math.max(34, 88 - level * 4);
           }
         }
@@ -571,58 +595,115 @@
 
       function drawBackground() {
         const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-        gradient.addColorStop(0, "#071728");
-        gradient.addColorStop(0.55, "#18433b");
-        gradient.addColorStop(1, "#102d25");
+        gradient.addColorStop(0, "#122e3c");
+        gradient.addColorStop(0.42, "#316d72");
+        gradient.addColorStop(0.72, "#66865c");
+        gradient.addColorStop(1, "#282b20");
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-        for (const star of stars) {
-          const x = ((star.x - cameraX * star.layer) % 1850 + 1850) % 1850;
-          ctx.fillStyle = `rgba(174, 207, 238, ${0.22 + star.layer})`;
-          ctx.fillRect(x % WIDTH, star.y, star.size, star.size);
-        }
-        const jungleOffset = (cameraX * 0.18) % 220;
-        for (let i = -1; i < 7; i++) {
-          const x = i * 220 - jungleOffset;
-          const height = 115 + (i * 47 % 90);
-          ctx.fillStyle = "#102b25";
-          ctx.fillRect(x + 78, FLOOR - height, 13, height);
-          ctx.fillStyle = "#1b4d32";
+        const sun = ctx.createRadialGradient(716, 110, 4, 716, 110, 180);
+        sun.addColorStop(0, "rgba(251, 221, 143, .72)");
+        sun.addColorStop(.3, "rgba(232, 191, 107, .25)");
+        sun.addColorStop(1, "rgba(232, 191, 107, 0)");
+        ctx.fillStyle = sun;
+        ctx.fillRect(520, 0, 390, 320);
+
+        for (let layer = 0; layer < 3; layer++) {
+          const parallax = .08 + layer * .12;
+          const offset = (cameraX * parallax) % 620;
+          ctx.fillStyle = ["#507568", "#315747", "#1a392e"][layer];
           ctx.beginPath();
-          ctx.moveTo(x + 84, FLOOR - height);
-          ctx.lineTo(x + 22, FLOOR - height + 64);
-          ctx.lineTo(x + 84, FLOOR - height + 46);
-          ctx.lineTo(x + 150, FLOOR - height + 70);
-          ctx.lineTo(x + 92, FLOOR - height);
+          ctx.moveTo(-20, FLOOR);
+          for (let x = -620; x <= WIDTH + 620; x += 50) {
+            const wx = x - offset;
+            const y = 206 + layer * 50 + Math.sin((x + layer * 90) * .014) * 31 +
+              Math.sin((x - layer * 40) * .031) * 14;
+            ctx.lineTo(wx, y);
+          }
+          ctx.lineTo(WIDTH + 20, FLOOR);
+          ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = "#0d3929";
-          ctx.fillRect(x + 18, FLOOR - height + 35, 132, 18);
         }
 
-        ctx.fillStyle = "#26364b";
+        // Distant fortifications and watch towers give the jungle a readable horizon.
+        const towerOffset = (cameraX * .2) % 410;
+        for (let i = -1; i < 5; i++) {
+          const x = i * 410 - towerOffset;
+          ctx.fillStyle = "#34493e";
+          ctx.fillRect(x + 154, 226, 72, 152);
+          ctx.fillStyle = "#78806b";
+          ctx.fillRect(x + 144, 215, 92, 15);
+          ctx.fillStyle = "#1b302a";
+          ctx.fillRect(x + 176, 249, 28, 54);
+          ctx.fillRect(x + 177, 321, 27, 57);
+          ctx.fillStyle = "#a8986d";
+          ctx.fillRect(x + 159, 234, 7, 136);
+          ctx.fillRect(x + 216, 234, 6, 136);
+        }
+
+        // Layered tree trunks, broad canopies, and hanging vines.
+        const jungleOffset = (cameraX * 0.18) % 220;
+        for (let i = -2; i < 8; i++) {
+          const x = i * 220 - jungleOffset;
+          const height = 135 + Math.abs(i * 47 % 112);
+          ctx.fillStyle = "#332b20";
+          ctx.fillRect(x + 88, FLOOR - height, 19, height);
+          ctx.fillStyle = "#766044";
+          ctx.fillRect(x + 92, FLOOR - height + 25, 4, height - 28);
+          ctx.fillStyle = "#173e2c";
+          ctx.fillRect(x + 82, FLOOR - height + 68, 4, 70);
+          ctx.fillRect(x + 104, FLOOR - height + 87, 4, 58);
+          const leaves = [
+            [52, 48, 50], [99, 18, 59], [145, 53, 54],
+            [32, 87, 39], [160, 94, 43], [78, 82, 57]
+          ];
+          for (const [lx, ly, radius] of leaves) {
+            ctx.fillStyle = (Math.floor(lx + i) % 2) ? "#245333" : "#31623a";
+            ctx.beginPath();
+            ctx.ellipse(x + lx, FLOOR - height + ly, radius, 25 + radius * .25,
+              Math.sin(i + lx) * .25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "rgba(130, 152, 72, .45)";
+            ctx.beginPath();
+            ctx.ellipse(x + lx - 8, FLOOR - height + ly - 8, radius * .55, 5,
+              -.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Dark, uneven earth bank; the bright grass lip separates footing from the playfield.
+        ctx.fillStyle = "#473c27";
         ctx.fillRect(0, FLOOR, WIDTH, HEIGHT - FLOOR);
-        ctx.fillStyle = "#3e526a";
-        ctx.fillRect(0, FLOOR, WIDTH, 5);
-        ctx.fillStyle = "#1c2a3d";
-        for (let x = -((cameraX * 0.8) % 64); x < WIDTH; x += 64) {
-          ctx.fillRect(x, FLOOR + 18, 38, 4);
-          ctx.fillStyle = "#384b62";
-          ctx.fillRect(x + 38, FLOOR + 18, 7, 4);
-          ctx.fillStyle = "#1c2a3d";
+        ctx.fillStyle = "#69833d";
+        ctx.fillRect(0, FLOOR, WIDTH, 7);
+        ctx.fillStyle = "#9caa50";
+        ctx.fillRect(0, FLOOR, WIDTH, 2);
+        for (let x = -((cameraX * .8) % 38); x < WIDTH; x += 38) {
+          const soilY = FLOOR + 15 + Math.abs(Math.sin((x + cameraX) * .045)) * 55;
+          ctx.fillStyle = "#302b20";
+          ctx.fillRect(x, soilY, 20 + (x % 11), 4);
+          ctx.fillStyle = "#5b4a2d";
+          ctx.fillRect(x + 9, soilY + 13, 9, 3);
+          ctx.fillStyle = "#798b43";
+          ctx.fillRect(x + 3, FLOOR + 8, 2, 8);
+          ctx.fillRect(x + 23, FLOOR + 9, 2, 6);
         }
 
         for (const platform of platforms) {
           const x = platform.x - cameraX;
           if (x + platform.w < 0 || x > WIDTH) continue;
-          ctx.fillStyle = "#2c4058";
-          ctx.fillRect(x, platform.y, platform.w, 13);
-          ctx.fillStyle = "#71839a";
-          ctx.fillRect(x, platform.y, platform.w, 3);
-          ctx.fillStyle = "#19283b";
-          for (let bolt = 10; bolt < platform.w; bolt += 35) {
-            ctx.fillRect(x + bolt, platform.y + 6, 3, 3);
+          ctx.fillStyle = "#5b4931";
+          ctx.fillRect(x, platform.y, platform.w, 17);
+          ctx.fillStyle = "#8b7044";
+          ctx.fillRect(x, platform.y, platform.w, 4);
+          ctx.fillStyle = "#302a20";
+          for (let plank = 12; plank < platform.w; plank += 32) {
+            ctx.fillRect(x + plank, platform.y + 5, 2, 11);
           }
+          ctx.fillStyle = "#313127";
+          ctx.fillRect(x + 9, platform.y + 17, 7, FLOOR - platform.y - 17);
+          ctx.fillRect(x + platform.w - 16, platform.y + 17, 7, FLOOR - platform.y - 17);
         }
       }
 
@@ -647,12 +728,126 @@
         ctx.fillStyle = "#4a3421";
         ctx.fillRect(-9, 29 + step, 8, 12 - step);
         ctx.fillRect(3, 29 - step, 8, 12 + step);
-        ctx.fillStyle = "#d9cfad";
-        ctx.fillRect(10, 20, 22, 5);
-        ctx.fillStyle = "#f2f0ce";
-        ctx.fillRect(29, 20, 7, 5);
+        ctx.fillStyle = "#68563b";
+        ctx.fillRect(7, 16, 8, 8);
+        ctx.fillStyle = "#343934";
+        ctx.fillRect(12, 19, 20, 5);
+        ctx.fillStyle = "#aeb5a5";
+        ctx.fillRect(29, 19, 7, 5);
         ctx.fillStyle = "#202020";
         ctx.fillRect(12, 17, 10, 3);
+        if (p.muzzleFlash > 0) {
+          ctx.fillStyle = "#fff3ae";
+          ctx.beginPath();
+          ctx.moveTo(36, 16);
+          ctx.lineTo(47, 21);
+          ctx.lineTo(36, 27);
+          ctx.lineTo(39, 21);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawHound(enemy, screenX) {
+        const groundY = enemy.y + 24;
+        const gait = Math.sin(frame * .32 + enemy.x) * (enemy.attackAnim > 0 ? 5 : 3);
+        ctx.save();
+        ctx.translate(screenX, groundY);
+        if (enemy.facing < 0) ctx.scale(-1, 1);
+        ctx.globalAlpha = .35;
+        ctx.fillStyle = "#07110d";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 25, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        const coat = ctx.createLinearGradient(-18, -30, 18, -5);
+        coat.addColorStop(0, "#bd9670");
+        coat.addColorStop(.45, "#856248");
+        coat.addColorStop(1, "#49372e");
+
+        // Tail, muscular hindquarters, and articulated running legs.
+        ctx.strokeStyle = "#594333";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-20, -18);
+        ctx.quadraticCurveTo(-31, -24, -31 + Math.sin(frame * .18) * 3, -34);
+        ctx.stroke();
+        ctx.strokeStyle = "#514038";
+        ctx.lineWidth = 6;
+        for (const legX of [-13, 5]) {
+          const stride = legX < 0 ? gait : -gait;
+          ctx.beginPath();
+          ctx.moveTo(legX, -14);
+          ctx.lineTo(legX + stride * .6, -7);
+          ctx.lineTo(legX + stride, -1);
+          ctx.stroke();
+          ctx.fillStyle = "#312920";
+          ctx.beginPath();
+          ctx.ellipse(legX + stride, -1, 5, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.ellipse(-2, -18, 19, 10, -.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d1ad81";
+        ctx.beginPath();
+        ctx.ellipse(-8, -20, 7, 6, -.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#3e3129";
+        ctx.beginPath();
+        ctx.moveTo(7, -25);
+        ctx.quadraticCurveTo(10, -36, 18, -33);
+        ctx.lineTo(22, -24);
+        ctx.quadraticCurveTo(27, -23, 31, -18);
+        ctx.lineTo(26, -13);
+        ctx.lineTo(11, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#997653";
+        ctx.beginPath();
+        ctx.ellipse(22, -19, 10, 6, .08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d7c09a";
+        ctx.beginPath();
+        ctx.ellipse(29, -17, 5, 3, .04, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#161410";
+        ctx.beginPath();
+        ctx.arc(33, -18, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#db3628";
+        ctx.beginPath();
+        ctx.arc(20, -25, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#100d0b";
+        ctx.beginPath();
+        ctx.moveTo(14, -30);
+        ctx.lineTo(12, -42);
+        ctx.lineTo(22, -33);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#bc3227";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(10, -27);
+        ctx.lineTo(14, -14);
+        ctx.stroke();
+        ctx.fillStyle = "#d7ad52";
+        ctx.beginPath();
+        ctx.arc(14, -13, 2, 0, Math.PI * 2);
+        ctx.fill();
+        if (enemy.attackAnim > 0) {
+          ctx.fillStyle = "#eee1c6";
+          ctx.beginPath();
+          ctx.moveTo(26, -14);
+          ctx.lineTo(31, -12);
+          ctx.lineTo(25, -10);
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -682,6 +877,10 @@
           if (!enemy.alive) continue;
           const x = enemy.x - cameraX;
           if (x < -40 || x > WIDTH + 40) continue;
+          if (enemy.type === "hound") {
+            drawHound(enemy, x);
+            continue;
+          }
           if (enemy.type === "turret") {
             ctx.fillStyle = "#6f6f6f";
             ctx.fillRect(x - 6, enemy.y + 24, 39, 15);
