@@ -22,15 +22,17 @@
       place-items: center;
       padding: 24px;
       background:
-        radial-gradient(ellipse at 50% 0%, #14223d 0%, transparent 58%),
-        #070b16;
+        linear-gradient(rgba(4, 10, 18, .82), rgba(4, 10, 18, .82)),
+        repeating-linear-gradient(90deg, #172c24 0 38px, #102019 38px 76px);
+      background-color: #040a12;
     }
 
     .cabinet {
       width: min(100%, 1040px);
-      border: 1px solid #263954;
-      background: #0c1424;
-      box-shadow: 0 24px 100px #0009, 0 0 45px #0ea5e922;
+      border: 4px solid #1d2a20;
+      outline: 2px solid #7d9a69;
+      background: #07120d;
+      box-shadow: 0 24px 100px #000c, 0 0 0 8px #030806;
     }
 
     header {
@@ -39,8 +41,8 @@
       align-items: center;
       gap: 20px;
       padding: 15px 20px;
-      border-bottom: 1px solid #263954;
-      background: #101b2d;
+      border-bottom: 4px solid #1d2a20;
+      background: repeating-linear-gradient(0deg, #102019 0 4px, #13251b 4px 8px);
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
@@ -90,6 +92,21 @@
     .stage small { display: block; margin-top: 4px; color: #8194ae; font-size: 10px; }
 
     .screen { position: relative; background: #050a13; }
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, .16) 0,
+        rgba(0, 0, 0, .16) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      mix-blend-mode: multiply;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, .7);
+    }
     canvas {
       display: block;
       width: 100%;
@@ -185,7 +202,7 @@
         <div class="brand-mark" aria-hidden="true">VF</div>
         <div>
           <h1>VANGUARD FORCE</h1>
-          <div class="subtitle">LOCAL CO-OP // TWO PLAYER ASSAULT</div>
+          <div class="subtitle">LOCAL CO-OP // ORIGINAL 8-BIT ASSAULT</div>
         </div>
       </div>
       <div class="mission">OPERATION: IRON ECLIPSE<strong>10 SECTORS · 2 PLAYERS · 1 SCREEN</strong></div>
@@ -556,9 +573,9 @@
 
       function drawBackground() {
         const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-        gradient.addColorStop(0, "#091326");
-        gradient.addColorStop(0.65, "#101c2b");
-        gradient.addColorStop(1, "#162338");
+        gradient.addColorStop(0, "#071728");
+        gradient.addColorStop(0.55, "#18433b");
+        gradient.addColorStop(1, "#102d25");
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -567,18 +584,22 @@
           ctx.fillStyle = `rgba(174, 207, 238, ${0.22 + star.layer})`;
           ctx.fillRect(x % WIDTH, star.y, star.size, star.size);
         }
-        const skylineOffset = (cameraX * 0.24) % 240;
+        const jungleOffset = (cameraX * 0.18) % 220;
         for (let i = -1; i < 7; i++) {
-          const x = i * 240 - skylineOffset;
-          const height = 115 + (i * 53 % 70);
-          ctx.fillStyle = "#111f30";
-          ctx.fillRect(x, FLOOR - height, 180, height);
-          ctx.fillStyle = "#23344a";
-          for (let wy = FLOOR - height + 18; wy < FLOOR - 12; wy += 24) {
-            for (let wx = x + 17; wx < x + 165; wx += 32) {
-              if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 7, 3);
-            }
-          }
+          const x = i * 220 - jungleOffset;
+          const height = 115 + (i * 47 % 90);
+          ctx.fillStyle = "#102b25";
+          ctx.fillRect(x + 78, FLOOR - height, 13, height);
+          ctx.fillStyle = "#1b4d32";
+          ctx.beginPath();
+          ctx.moveTo(x + 84, FLOOR - height);
+          ctx.lineTo(x + 22, FLOOR - height + 64);
+          ctx.lineTo(x + 84, FLOOR - height + 46);
+          ctx.lineTo(x + 150, FLOOR - height + 70);
+          ctx.lineTo(x + 92, FLOOR - height);
+          ctx.fill();
+          ctx.fillStyle = "#0d3929";
+          ctx.fillRect(x + 18, FLOOR - height + 35, 132, 18);
         }
 
         ctx.fillStyle = "#26364b";
