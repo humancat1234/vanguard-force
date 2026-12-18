@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vanguard Force — Local Co-op</title>
+  <title>Jungle Assault — Local Co-op</title>
   <style>
     :root {
       color-scheme: dark;
       font-family: "Courier New", monospace;
-      background: #070b16;
+      background: #000;
       color: #e2e8f0;
       font-synthesis: none;
     }
@@ -21,18 +21,15 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      background:
-        linear-gradient(rgba(4, 10, 18, .82), rgba(4, 10, 18, .82)),
-        repeating-linear-gradient(90deg, #172c24 0 38px, #102019 38px 76px);
-      background-color: #040a12;
+      background: #000;
     }
 
     .cabinet {
       width: min(100%, 1040px);
-      border: 4px solid #1d2a20;
-      outline: 2px solid #7d9a69;
-      background: #07120d;
-      box-shadow: 0 24px 100px #000c, 0 0 0 8px #030806;
+      border: 2px solid #b4b4a4;
+      outline: 4px solid #222;
+      background: #000;
+      box-shadow: none;
     }
 
     header {
@@ -41,8 +38,8 @@
       align-items: center;
       gap: 20px;
       padding: 15px 20px;
-      border-bottom: 4px solid #1d2a20;
-      background: repeating-linear-gradient(0deg, #102019 0 4px, #13251b 4px 8px);
+      border-bottom: 2px solid #777;
+      background: #111;
     }
 
     .brand { display: flex; align-items: center; gap: 12px; }
@@ -51,13 +48,13 @@
       place-items: center;
       width: 38px;
       height: 38px;
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
+      border: 2px solid #fff;
+      color: #fff;
       font-weight: 900;
       transform: skew(-8deg);
     }
     h1 { margin: 0; font-size: clamp(16px, 3vw, 23px); letter-spacing: .12em; }
-    .subtitle { margin-top: 3px; color: #7f94b1; font-size: 11px; letter-spacing: .16em; }
+    .subtitle { margin-top: 3px; color: #aaa; font-size: 11px; letter-spacing: .16em; }
 
     .mission {
       color: #8ca3c1;
@@ -74,13 +71,14 @@
       gap: 12px;
       min-height: 62px;
       padding: 10px 18px;
-      border-bottom: 1px solid #263954;
+      border-bottom: 2px solid #777;
+      background: #080808;
     }
     .player-hud { font-size: 12px; line-height: 1.7; }
     .player-hud:last-child { text-align: right; }
     .player-hud strong { color: #e2e8f0; }
-    .p1 { color: #38bdf8; }
-    .p2 { color: #fb7185; }
+    .p1 { color: #d4d4f8; }
+    .p2 { color: #f8a2a2; }
     .stage {
       color: #fbbf24;
       font-size: 12px;
@@ -121,7 +119,7 @@
       display: grid;
       place-items: center;
       padding: 20px;
-      background: linear-gradient(90deg, #07101be8, #07101b99 58%, #07101bcb);
+      background: linear-gradient(90deg, #000f, #000b 58%, #000f);
       text-align: center;
     }
     .overlay[hidden] { display: none; }
@@ -132,7 +130,7 @@
       color: #f8fafc;
       font-size: clamp(25px, 5vw, 46px);
       letter-spacing: .1em;
-      text-shadow: 0 0 24px #38bdf855;
+      text-shadow: 4px 4px 0 #b00020;
     }
     .panel p { color: #a9bad0; line-height: 1.6; font-size: 13px; }
     .controls {
@@ -199,10 +197,10 @@
   <main class="cabinet">
     <header>
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">VF</div>
+        <div class="brand-mark" aria-hidden="true">JA</div>
         <div>
-          <h1>VANGUARD FORCE</h1>
-          <div class="subtitle">LOCAL CO-OP // ORIGINAL 8-BIT ASSAULT</div>
+          <h1>JUNGLE ASSAULT</h1>
+          <div class="subtitle">LOCAL CO-OP // ARCADE RUN &amp; GUN</div>
         </div>
       </div>
       <div class="mission">OPERATION: IRON ECLIPSE<strong>10 SECTORS · 2 PLAYERS · 1 SCREEN</strong></div>
@@ -218,9 +216,9 @@
       <canvas id="game" width="960" height="540" aria-label="Vanguard Force local co-op game"></canvas>
       <div id="overlay" class="overlay">
         <div class="panel">
-          <div id="overlayEyebrow" class="eyebrow">SQUAD DEPLOYMENT // LOCAL CO-OP</div>
-          <h2 id="overlayTitle">TWO SOLDIERS.<br>ONE FRONT.</h2>
-          <p id="overlayMessage">Team up, push through enemy territory, and take down the sector boss. Both players share the same screen and can revive each other by clearing a sector.</p>
+          <div id="overlayEyebrow" class="eyebrow">OPERATION JUNGLE // 2-PLAYER INSERT COIN</div>
+          <h2 id="overlayTitle">JUNGLE<br>ASSAULT</h2>
+          <p id="overlayMessage">Push through enemy camps, cross the jungle fortifications, and destroy the sector commander.</p>
           <div class="controls">
             <div class="control-card"><b class="p1">PLAYER ONE</b><kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump<br><kbd>F</kbd> fire</div>
             <div class="control-card"><b class="p2">PLAYER TWO</b><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> jump<br><kbd>Enter</kbd> fire</div>
@@ -635,22 +633,26 @@
         ctx.save();
         ctx.translate(x + 12, p.y);
         if (p.facing < 0) ctx.scale(-1, 1);
-        ctx.fillStyle = "#14243a";
-        ctx.fillRect(-8, 24 + step, 7, 17 - step);
-        ctx.fillRect(2, 24 - step, 7, 17 + step);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-9, 12, 19, 17);
-        ctx.fillStyle = "#d6e2ef";
-        ctx.fillRect(-7, 2, 16, 13);
-        ctx.fillStyle = "#263b55";
-        ctx.fillRect(-5, 5, 14, 5);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-10, 14, 5, 12);
-        ctx.fillRect(7, 15, 5, 10);
-        ctx.fillStyle = "#e5edf5";
-        ctx.fillRect(9, 18, 17, 4);
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(23, 18, 3, 4);
+        ctx.fillStyle = p.id === 1 ? "#d8c18a" : "#cf9b78";
+        ctx.fillRect(-7, 0, 16, 10);
+        ctx.fillStyle = "#b52022";
+        ctx.fillRect(-9, 2, 20, 4);
+        ctx.fillStyle = "#0b5a38";
+        ctx.fillRect(-10, 10, 22, 20);
+        ctx.fillStyle = "#123f2c";
+        ctx.fillRect(-12, 14, 5, 12);
+        ctx.fillRect(9, 14, 5, 12);
+        ctx.fillStyle = "#d9b45a";
+        ctx.fillRect(-7, 13, 16, 4);
+        ctx.fillStyle = "#4a3421";
+        ctx.fillRect(-9, 29 + step, 8, 12 - step);
+        ctx.fillRect(3, 29 - step, 8, 12 + step);
+        ctx.fillStyle = "#d9cfad";
+        ctx.fillRect(10, 20, 22, 5);
+        ctx.fillStyle = "#f2f0ce";
+        ctx.fillRect(29, 20, 7, 5);
+        ctx.fillStyle = "#202020";
+        ctx.fillRect(12, 17, 10, 3);
         ctx.restore();
       }
 
@@ -680,15 +682,30 @@
           if (!enemy.alive) continue;
           const x = enemy.x - cameraX;
           if (x < -40 || x > WIDTH + 40) continue;
-          ctx.fillStyle = enemy.type === "turret" ? "#8b5cf6" : "#dc4057";
-          ctx.fillRect(x, enemy.y + 9, 27, 24);
-          ctx.fillStyle = "#fca5a5";
-          ctx.fillRect(x + 5, enemy.y + 2, 17, 12);
-          ctx.fillStyle = "#3a1730";
-          ctx.fillRect(x + 17, enemy.y + 5, 8, 4);
-          ctx.fillStyle = "#202d40";
-          ctx.fillRect(x + 3, enemy.y + 31, 7, 8);
-          ctx.fillRect(x + 17, enemy.y + 31, 7, 8);
+          if (enemy.type === "turret") {
+            ctx.fillStyle = "#6f6f6f";
+            ctx.fillRect(x - 6, enemy.y + 24, 39, 15);
+            ctx.fillStyle = "#d7d7bd";
+            ctx.fillRect(x + 4, enemy.y + 8, 20, 18);
+            ctx.fillStyle = "#1b1b1b";
+            ctx.fillRect(x + 17, enemy.y + 14, 24, 5);
+            ctx.fillStyle = "#a0a0a0";
+            ctx.fillRect(x - 2, enemy.y + 31, 31, 7);
+          } else {
+            ctx.fillStyle = "#9b4b28";
+            ctx.fillRect(x + 5, enemy.y + 1, 18, 10);
+            ctx.fillStyle = "#d4d0b2";
+            ctx.fillRect(x + 8, enemy.y + 3, 12, 5);
+            ctx.fillStyle = "#b52022";
+            ctx.fillRect(x + 2, enemy.y + 9, 24, 5);
+            ctx.fillStyle = "#315f35";
+            ctx.fillRect(x, enemy.y + 13, 28, 19);
+            ctx.fillStyle = "#d1a15a";
+            ctx.fillRect(x + 5, enemy.y + 15, 18, 4);
+            ctx.fillStyle = "#7a3a24";
+            ctx.fillRect(x + 2, enemy.y + 31, 8, 8);
+            ctx.fillRect(x + 18, enemy.y + 31, 8, 8);
+          }
         }
 
         if (boss.hp > 0) {
