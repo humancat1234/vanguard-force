@@ -15,5 +15,8 @@ each sector boss.
 
 ## GitHub Pages
 
-The site is deployed from the `main` branch by the workflow in
-`.github/workflows/deploy-pages.yml`.
+The site deploys from the `main` branch using
+`.github/workflows/deploy-pages.yml`. For the first deployment, open the
+repository's **Settings → Pages**, choose **GitHub Actions** as the build and
+deployment source, and rerun the `Deploy Vanguard Force to GitHub Pages`
+workflow.
