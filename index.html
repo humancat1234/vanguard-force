@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vanguard Force — Local Co-op</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Courier New", monospace;
+      background: #070b16;
+      color: #e2e8f0;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #14223d 0%, transparent 58%),
+        #070b16;
+    }
+
+    .cabinet {
+      width: min(100%, 1040px);
+      border: 1px solid #263954;
+      background: #0c1424;
+      box-shadow: 0 24px 100px #0009, 0 0 45px #0ea5e922;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 15px 20px;
+      border-bottom: 1px solid #263954;
+      background: #101b2d;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      font-weight: 900;
+      transform: skew(-8deg);
+    }
+    h1 { margin: 0; font-size: clamp(16px, 3vw, 23px); letter-spacing: .12em; }
+    .subtitle { margin-top: 3px; color: #7f94b1; font-size: 11px; letter-spacing: .16em; }
+
+    .mission {
+      color: #8ca3c1;
+      font-size: 11px;
+      text-align: right;
+      letter-spacing: .1em;
+    }
+    .mission strong { display: block; color: #fbbf24; font-size: 13px; margin-top: 5px; }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      min-height: 62px;
+      padding: 10px 18px;
+      border-bottom: 1px solid #263954;
+    }
+    .player-hud { font-size: 12px; line-height: 1.7; }
+    .player-hud:last-child { text-align: right; }
+    .player-hud strong { color: #e2e8f0; }
+    .p1 { color: #38bdf8; }
+    .p2 { color: #fb7185; }
+    .stage {
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .1em;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .stage small { display: block; margin-top: 4px; color: #8194ae; font-size: 10px; }
+
+    .screen { position: relative; background: #050a13; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      image-rendering: pixelated;
+      outline: none;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(90deg, #07101be8, #07101b99 58%, #07101bcb);
+      text-align: center;
+    }
+    .overlay[hidden] { display: none; }
+    .panel { width: min(100%, 540px); }
+    .eyebrow { color: #38bdf8; font-size: 11px; letter-spacing: .25em; }
+    .panel h2 {
+      margin: 12px 0;
+      color: #f8fafc;
+      font-size: clamp(25px, 5vw, 46px);
+      letter-spacing: .1em;
+      text-shadow: 0 0 24px #38bdf855;
+    }
+    .panel p { color: #a9bad0; line-height: 1.6; font-size: 13px; }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+      text-align: left;
+    }
+    .control-card {
+      padding: 12px;
+      border: 1px solid #31435c;
+      background: #101b2dcc;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+    .control-card b { display: block; margin-bottom: 3px; font-size: 12px; }
+    kbd {
+      display: inline-block;
+      min-width: 20px;
+      padding: 1px 5px;
+      border: 1px solid #52647e;
+      border-radius: 3px;
+      background: #1b2940;
+      color: #e2e8f0;
+      text-align: center;
+      font: inherit;
+    }
+    button {
+      min-width: 210px;
+      padding: 12px 22px;
+      border: 1px solid #7dd3fc;
+      background: #0284c7;
+      color: #f8fafc;
+      font: bold 13px "Courier New", monospace;
+      letter-spacing: .12em;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    button:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 18px;
+      color: #70849e;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    footer strong { color: #9eb2cc; }
+
+    @media (max-width: 620px) {
+      body { padding: 8px; }
+      header { padding: 12px; }
+      .mission { font-size: 9px; }
+      .hud { padding: 8px 10px; gap: 5px; }
+      .player-hud { font-size: 10px; }
+      .stage { font-size: 10px; }
+      footer { padding: 9px 10px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="cabinet">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VF</div>
+        <div>
+          <h1>VANGUARD FORCE</h1>
+          <div class="subtitle">LOCAL CO-OP // TWO PLAYER ASSAULT</div>
+        </div>
+      </div>
+      <div class="mission">OPERATION: IRON ECLIPSE<strong>10 SECTORS · 2 PLAYERS · 1 SCREEN</strong></div>
+    </header>
+
+    <section class="hud" aria-label="Mission status">
+      <div id="playerOneHud" class="player-hud p1">P1 <strong>READY</strong></div>
+      <div id="stageHud" class="stage">MISSION READY<small>TEAM LIVES: 6</small></div>
+      <div id="playerTwoHud" class="player-hud p2">P2 <strong>READY</strong></div>
+    </section>
+
+    <div class="screen">
+      <canvas id="game" width="960" height="540" aria-label="Vanguard Force local co-op game"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="panel">
+          <div id="overlayEyebrow" class="eyebrow">SQUAD DEPLOYMENT // LOCAL CO-OP</div>
+          <h2 id="overlayTitle">TWO SOLDIERS.<br>ONE FRONT.</h2>
+          <p id="overlayMessage">Team up, push through enemy territory, and take down the sector boss. Both players share the same screen and can revive each other by clearing a sector.</p>
+          <div class="controls">
+            <div class="control-card"><b class="p1">PLAYER ONE</b><kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump<br><kbd>F</kbd> fire</div>
+            <div class="control-card"><b class="p2">PLAYER TWO</b><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> jump<br><kbd>Enter</kbd> fire</div>
+          </div>
+          <button id="startButton" type="button">START MISSION</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span><strong>TIP:</strong> Stay together, jump over incoming fire, and grab weapon drops.</span>
+      <span>PRESS <strong>ESC</strong> TO PAUSE</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const overlayEyebrow = document.getElementById("overlayEyebrow");
+      const overlayTitle = document.getElementById("overlayTitle");
+      const overlayMessage = document.getElementById("overlayMessage");
+      const startButton = document.getElementById("startButton");
+      const stageHud = document.getElementById("stageHud");
+      const playerOneHud = document.getElementById("playerOneHud");
+      const playerTwoHud = document.getElementById("playerTwoHud");
+      const WIDTH = canvas.width;
+      const HEIGHT = canvas.height;
+      const FLOOR = 454;
+      const STAGES = [
+        "CRIMSON JUNGLE", "PERIMETER TRENCH", "IRON FOUNDRY", "ACID MARSH",
+        "ORBITAL ELEVATOR", "CRYO VAULT", "MAGMA CORE", "CYBER BASTION",
+        "HIVE SPIRES", "SOVEREIGN NEXUS"
+      ];
+      const keys = new Set();
+      const stars = Array.from({ length: 95 }, (_, i) => ({
+        x: (i * 197 + 31) % 1800,
+        y: (i * 83 + 17) % 320,
+        size: i % 8 === 0 ? 2 : 1,
+        layer: 0.12 + (i % 5) * 0.09
+      }));
+      const platforms = [
+        { x: 420, y: 354, w: 190 }, { x: 820, y: 314, w: 210 },
+        { x: 1250, y: 354, w: 190 }, { x: 1660, y: 314, w: 210 },
+        { x: 2080, y: 354, w: 190 }
+      ];
+
+      let players = [];
+      let bullets = [];
+      let enemies = [];
+      let capsules = [];
+      let boss = null;
+      let cameraX = 0;
+      let level = 1;
+      let mode = "menu";
+      let frame = 0;
+      let levelTransition = 0;
+      let lastTime = 0;
+      let accumulator = 0;
+      let messageTimer = 0;
+      let banner = "SECTOR 1";
+
+      function makePlayers() {
+        return [
+          makePlayer(1, 120, "#38bdf8", {
+            left: "KeyA", right: "KeyD", jump: "KeyW", shoot: "KeyF"
+          }),
+          makePlayer(2, 166, "#fb7185", {
+            left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", shoot: "Enter"
+          })
+        ];
+      }
+
+      function makePlayer(id, x, color, controls) {
+        return {
+          id, x, y: FLOOR - 42, vx: 0, vy: 0, color, controls,
+          facing: 1, grounded: true, lives: 3, invulnerable: 0,
+          fireCooldown: 0, weapon: "RIFLE", score: 0, alive: true
+        };
+      }
+
+      function startLevel(nextLevel, keepPlayers) {
+        level = nextLevel;
+        const keep = keepPlayers && players.length ? players : makePlayers();
+        keep.forEach((p, index) => {
+          p.x = 120 + index * 46;
+          p.y = FLOOR - 42;
+          p.vx = 0;
+          p.vy = 0;
+          p.grounded = true;
+          p.weapon = "RIFLE";
+          p.fireCooldown = 0;
+          if (p.lives <= 0) p.lives = 1;
+          p.alive = true;
+        });
+        players = keep;
+        cameraX = 0;
+        bullets = [];
+        const enemyCount = 5 + nextLevel;
+        enemies = Array.from({ length: enemyCount }, (_, index) => ({
+          x: 520 + index * 215,
+          y: FLOOR - 39,
+          hp: 1 + Math.floor((nextLevel - 1) / 4),
+          type: index % 4 === 0 ? "turret" : "trooper",
+          speed: 0.45 + nextLevel * 0.025,
+          fire: 50 + (index * 37) % 100,
+          alive: true
+        }));
+        capsules = [
+          { x: 620, y: 284, type: "NOVA", active: true },
+          { x: 1440, y: 284, type: "PULSE", active: true }
+        ];
+        const bossX = 2700 + nextLevel * 110;
+        boss = {
+          x: bossX, y: FLOOR - 145, w: 104, h: 125,
+          hp: 22 + nextLevel * 8, maxHp: 22 + nextLevel * 8, fire: 80
+        };
+        levelTransition = 0;
+        banner = `SECTOR ${nextLevel} // ${STAGES[nextLevel - 1]}`;
+        messageTimer = 150;
+        updateHud();
+      }
+
+      function updateHud() {
+        const aliveCount = players.filter((p) => p.lives > 0).length;
+        stageHud.innerHTML = `${STAGES[level - 1] || "MISSION COMPLETE"}<small>SECTOR ${level} / 10 · ${aliveCount ? "TEAM LIVES: " + players.reduce((sum, p) => sum + p.lives, 0) : "SQUAD DOWN"}</small>`;
+        playerOneHud.innerHTML = `P1 <strong>${players[0] ? "♥".repeat(players[0].lives) || "DOWN" : "READY"}</strong><br><span style="color:#7f94b1">${players[0] ? players[0].weapon : "WASD + F"}</span>`;
+        playerTwoHud.innerHTML = `P2 <strong>${players[1] ? "♥".repeat(players[1].lives) || "DOWN" : "READY"}</strong><br><span style="color:#7f94b1">${players[1] ? players[1].weapon : "ARROWS + ENTER"}</span>`;
+      }
+
+      function beginMission() {
+        startLevel(1, false);
+        mode = "playing";
+        overlay.hidden = true;
+        canvas.focus();
+        lastTime = performance.now();
+        accumulator = 0;
+      }
+
+      function showOverlay(kind) {
+        overlay.hidden = false;
+        if (kind === "pause") {
+          overlayEyebrow.textContent = "MISSION PAUSED";
+          overlayTitle.innerHTML = "TAKE A BREATHER.";
+          overlayMessage.textContent = "Your squad is holding position. Resume whenever you're ready.";
+          startButton.textContent = "RESUME MISSION";
+          startButton.onclick = resumeMission;
+        } else if (kind === "gameover") {
+          overlayEyebrow.textContent = "SQUAD STATUS // DEFEATED";
+          overlayTitle.innerHTML = "MISSION FAILED.";
+          overlayMessage.textContent = "The Vanguard will regroup. Try again and watch each other's backs.";
+          startButton.textContent = "REDEPLOY SQUAD";
+          startButton.onclick = beginMission;
+        } else if (kind === "victory") {
+          overlayEyebrow.textContent = "ALL SECTORS CLEARED";
+          overlayTitle.innerHTML = "EARTH IS SAFE.";
+          overlayMessage.textContent = "The Sovereign Nexus is destroyed. Your squad made it through all ten sectors.";
+          startButton.textContent = "PLAY AGAIN";
+          startButton.onclick = beginMission;
+        }
+      }
+
+      function resumeMission() {
+        mode = "playing";
+        overlay.hidden = true;
+        startButton.onclick = null;
+        lastTime = performance.now();
+      }
+
+      function pauseMission() {
+        if (mode === "playing") {
+          mode = "paused";
+          showOverlay("pause");
+        } else if (mode === "paused") {
+          resumeMission();
+        }
+      }
+
+      function firePlayer(p) {
+        if (p.fireCooldown > 0 || p.lives <= 0) return;
+        const speed = p.weapon === "PULSE" ? 13 : 10;
+        const baseY = p.y + 19;
+        const muzzleX = p.x + (p.facing > 0 ? 28 : -6);
+        const directions = p.weapon === "NOVA" ? [-0.28, -0.14, 0, 0.14, 0.28] : [0];
+        for (const angle of directions) {
+          bullets.push({
+            x: muzzleX, y: baseY, vx: Math.cos(angle) * speed * p.facing,
+            vy: Math.sin(angle) * speed, owner: "player", damage: p.weapon === "PULSE" ? 3 : 1,
+            color: p.weapon === "PULSE" ? "#67e8f9" : p.weapon === "NOVA" ? "#fb923c" : "#fde047",
+            radius: p.weapon === "PULSE" ? 4 : 3
+          });
+        }
+        p.fireCooldown = p.weapon === "PULSE" ? 16 : 10;
+      }
+
+      function fireEnemy(x, y, target, spread = 0, color = "#fb4d62") {
+        if (!target) return;
+        const angle = Math.atan2(target.y + 20 - y, target.x + 12 - x) + spread;
+        const speed = 3.5 + level * 0.16;
+        bullets.push({
+          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          owner: "enemy", damage: 1, color, radius: 4
+        });
+      }
+
+      function updatePlayer(p) {
+        if (p.lives <= 0) return;
+        if (p.invulnerable > 0) p.invulnerable--;
+        if (p.fireCooldown > 0) p.fireCooldown--;
+        const movingLeft = keys.has(p.controls.left);
+        const movingRight = keys.has(p.controls.right);
+        p.vx = (Number(movingRight) - Number(movingLeft)) * 4.1;
+        if (p.vx) p.facing = Math.sign(p.vx);
+
+        if (keys.has(p.controls.jump) && p.grounded) {
+          p.vy = -11.2;
+          p.grounded = false;
+        }
+        if (keys.has(p.controls.shoot)) firePlayer(p);
+
+        const oldY = p.y;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.55;
+        p.grounded = false;
+        if (p.y + 42 >= FLOOR) {
+          p.y = FLOOR - 42;
+          p.vy = 0;
+          p.grounded = true;
+        }
+        for (const platform of platforms) {
+          if (p.vy >= 0 && oldY + 42 <= platform.y && p.y + 42 >= platform.y &&
+              p.x + 24 > platform.x && p.x < platform.x + platform.w) {
+            p.y = platform.y - 42;
+            p.vy = 0;
+            p.grounded = true;
+          }
+        }
+        p.x = Math.max(cameraX + 8, Math.min(cameraX + WIDTH - 34, p.x));
+        for (const cap of capsules) {
+          if (cap.active && Math.abs(p.x + 12 - cap.x) < 30 && Math.abs(p.y + 20 - cap.y) < 38) {
+            cap.active = false;
+            p.weapon = cap.type;
+            updateHud();
+          }
+        }
+      }
+
+      function hurtPlayer(p) {
+        if (p.invulnerable > 0 || p.lives <= 0) return;
+        p.lives--;
+        p.weapon = "RIFLE";
+        p.invulnerable = 100;
+        if (p.lives <= 0) p.alive = false;
+        updateHud();
+      }
+
+      function update() {
+        if (mode !== "playing") return;
+        frame++;
+        if (messageTimer > 0) messageTimer--;
+        players.forEach(updatePlayer);
+
+        const alive = players.filter((p) => p.lives > 0);
+        if (!alive.length) {
+          mode = "gameover";
+          showOverlay("gameover");
+          return;
+        }
+
+        const leadX = Math.max(...alive.map((p) => p.x));
+        cameraX = Math.max(0, Math.min(boss.x - WIDTH + 180, leadX - WIDTH * 0.38));
+
+        for (const enemy of enemies) {
+          if (!enemy.alive) continue;
+          if (enemy.type === "trooper") {
+            enemy.x -= enemy.speed;
+            if (enemy.x < cameraX - 30) enemy.alive = false;
+          }
+          enemy.fire--;
+          if (enemy.fire <= 0 && enemy.x > cameraX - 20 && enemy.x < cameraX + WIDTH + 20) {
+            const target = alive.reduce((nearest, p) =>
+              Math.abs(p.x - enemy.x) < Math.abs(nearest.x - enemy.x) ? p : nearest, alive[0]);
+            fireEnemy(enemy.x, enemy.y + 12, target);
+            enemy.fire = 105 + Math.random() * 70 - level * 3;
+          }
+        }
+
+        if (boss.x < cameraX + WIDTH - 85 && boss.hp > 0) {
+          boss.fire--;
+          if (boss.fire <= 0) {
+            const target = alive[Math.floor(Math.random() * alive.length)];
+            [-0.2, 0, 0.2].forEach((spread) => fireEnemy(boss.x, boss.y + 58, target, spread, "#f472b6"));
+            boss.fire = Math.max(34, 88 - level * 4);
+          }
+        }
+
+        for (const bullet of bullets) {
+          bullet.x += bullet.vx;
+          bullet.y += bullet.vy;
+        }
+        bullets = bullets.filter((bullet) => {
+          if (bullet.x < cameraX - 60 || bullet.x > cameraX + WIDTH + 60 ||
+              bullet.y < -20 || bullet.y > HEIGHT + 30) return false;
+          if (bullet.owner === "player") {
+            for (const enemy of enemies) {
+              if (enemy.alive && Math.abs(bullet.x - enemy.x) < 23 && Math.abs(bullet.y - (enemy.y + 18)) < 27) {
+                enemy.hp -= bullet.damage;
+                if (enemy.hp <= 0) {
+                  enemy.alive = false;
+                  const shooter = players.find((p) => p.lives > 0 && Math.abs(p.x - bullet.x) < 90);
+                  if (shooter) shooter.score += 100;
+                }
+                return false;
+              }
+            }
+            if (boss.hp > 0 && bullet.x > boss.x && bullet.x < boss.x + boss.w &&
+                bullet.y > boss.y && bullet.y < boss.y + boss.h) {
+              boss.hp -= bullet.damage;
+              return false;
+            }
+          } else {
+            for (const p of alive) {
+              if (Math.abs(bullet.x - (p.x + 12)) < 17 && Math.abs(bullet.y - (p.y + 20)) < 24) {
+                hurtPlayer(p);
+                return false;
+              }
+            }
+          }
+          return true;
+        });
+
+        if (boss.hp <= 0 && levelTransition === 0) {
+          levelTransition = 120;
+          banner = level === 10 ? "SOVEREIGN NEXUS DESTROYED" : "SECTOR CLEARED";
+        }
+        if (levelTransition > 0 && --levelTransition === 0) {
+          if (level >= 10) {
+            mode = "victory";
+            showOverlay("victory");
+          } else {
+            startLevel(level + 1, true);
+          }
+        }
+        updateHud();
+      }
+
+      function drawBackground() {
+        const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+        gradient.addColorStop(0, "#091326");
+        gradient.addColorStop(0.65, "#101c2b");
+        gradient.addColorStop(1, "#162338");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        for (const star of stars) {
+          const x = ((star.x - cameraX * star.layer) % 1850 + 1850) % 1850;
+          ctx.fillStyle = `rgba(174, 207, 238, ${0.22 + star.layer})`;
+          ctx.fillRect(x % WIDTH, star.y, star.size, star.size);
+        }
+        const skylineOffset = (cameraX * 0.24) % 240;
+        for (let i = -1; i < 7; i++) {
+          const x = i * 240 - skylineOffset;
+          const height = 115 + (i * 53 % 70);
+          ctx.fillStyle = "#111f30";
+          ctx.fillRect(x, FLOOR - height, 180, height);
+          ctx.fillStyle = "#23344a";
+          for (let wy = FLOOR - height + 18; wy < FLOOR - 12; wy += 24) {
+            for (let wx = x + 17; wx < x + 165; wx += 32) {
+              if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 7, 3);
+            }
+          }
+        }
+
+        ctx.fillStyle = "#26364b";
+        ctx.fillRect(0, FLOOR, WIDTH, HEIGHT - FLOOR);
+        ctx.fillStyle = "#3e526a";
+        ctx.fillRect(0, FLOOR, WIDTH, 5);
+        ctx.fillStyle = "#1c2a3d";
+        for (let x = -((cameraX * 0.8) % 64); x < WIDTH; x += 64) {
+          ctx.fillRect(x, FLOOR + 18, 38, 4);
+          ctx.fillStyle = "#384b62";
+          ctx.fillRect(x + 38, FLOOR + 18, 7, 4);
+          ctx.fillStyle = "#1c2a3d";
+        }
+
+        for (const platform of platforms) {
+          const x = platform.x - cameraX;
+          if (x + platform.w < 0 || x > WIDTH) continue;
+          ctx.fillStyle = "#2c4058";
+          ctx.fillRect(x, platform.y, platform.w, 13);
+          ctx.fillStyle = "#71839a";
+          ctx.fillRect(x, platform.y, platform.w, 3);
+          ctx.fillStyle = "#19283b";
+          for (let bolt = 10; bolt < platform.w; bolt += 35) {
+            ctx.fillRect(x + bolt, platform.y + 6, 3, 3);
+          }
+        }
+      }
+
+      function drawSoldier(p) {
+        const x = p.x - cameraX;
+        if (p.lives <= 0 || (p.invulnerable > 0 && Math.floor(p.invulnerable / 5) % 2 === 0)) return;
+        const step = Math.abs(p.vx) > 0 ? Math.sin(frame * 0.24) * 3 : 0;
+        ctx.save();
+        ctx.translate(x + 12, p.y);
+        if (p.facing < 0) ctx.scale(-1, 1);
+        ctx.fillStyle = "#14243a";
+        ctx.fillRect(-8, 24 + step, 7, 17 - step);
+        ctx.fillRect(2, 24 - step, 7, 17 + step);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-9, 12, 19, 17);
+        ctx.fillStyle = "#d6e2ef";
+        ctx.fillRect(-7, 2, 16, 13);
+        ctx.fillStyle = "#263b55";
+        ctx.fillRect(-5, 5, 14, 5);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-10, 14, 5, 12);
+        ctx.fillRect(7, 15, 5, 10);
+        ctx.fillStyle = "#e5edf5";
+        ctx.fillRect(9, 18, 17, 4);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(23, 18, 3, 4);
+        ctx.restore();
+      }
+
+      function draw() {
+        drawBackground();
+
+        for (const cap of capsules) {
+          if (!cap.active) continue;
+          const x = cap.x - cameraX;
+          if (x < -25 || x > WIDTH + 25) continue;
+          ctx.save();
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = cap.type === "NOVA" ? "#fb923c" : "#38bdf8";
+          ctx.fillStyle = cap.type === "NOVA" ? "#f97316" : "#0ea5e9";
+          ctx.beginPath();
+          ctx.arc(x, cap.y, 13 + Math.sin(frame * 0.08) * 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(cap.type === "NOVA" ? "N" : "P", x, cap.y + 4);
+          ctx.restore();
+        }
+
+        for (const enemy of enemies) {
+          if (!enemy.alive) continue;
+          const x = enemy.x - cameraX;
+          if (x < -40 || x > WIDTH + 40) continue;
+          ctx.fillStyle = enemy.type === "turret" ? "#8b5cf6" : "#dc4057";
+          ctx.fillRect(x, enemy.y + 9, 27, 24);
+          ctx.fillStyle = "#fca5a5";
+          ctx.fillRect(x + 5, enemy.y + 2, 17, 12);
+          ctx.fillStyle = "#3a1730";
+          ctx.fillRect(x + 17, enemy.y + 5, 8, 4);
+          ctx.fillStyle = "#202d40";
+          ctx.fillRect(x + 3, enemy.y + 31, 7, 8);
+          ctx.fillRect(x + 17, enemy.y + 31, 7, 8);
+        }
+
+        if (boss.hp > 0) {
+          const x = boss.x - cameraX;
+          if (x < WIDTH + 120 && x > -140) {
+            ctx.fillStyle = "#7f1d3f";
+            ctx.fillRect(x, boss.y, boss.w, boss.h);
+            ctx.fillStyle = "#be3458";
+            ctx.fillRect(x + 10, boss.y + 9, boss.w - 20, 45);
+            ctx.fillStyle = "#fee2e2";
+            ctx.fillRect(x + 23, boss.y + 21, 12, 8);
+            ctx.fillRect(x + 68, boss.y + 21, 12, 8);
+            ctx.fillStyle = "#5b1836";
+            ctx.fillRect(x + 22, boss.y + 69, 60, 32);
+            ctx.fillStyle = "#e11d48";
+            ctx.fillRect(x - 5, boss.y + 48, 15, 43);
+            ctx.fillRect(x + boss.w - 10, boss.y + 48, 15, 43);
+            ctx.fillStyle = "#29374b";
+            ctx.fillRect(x + 9, boss.y + boss.h - 4, 28, 12);
+            ctx.fillRect(x + 67, boss.y + boss.h - 4, 28, 12);
+            ctx.fillStyle = "#29374b";
+            ctx.fillRect(x, boss.y - 17, boss.w, 8);
+            ctx.fillStyle = "#fb7185";
+            ctx.fillRect(x, boss.y - 17, boss.w * Math.max(0, boss.hp / boss.maxHp), 8);
+            ctx.fillStyle = "#fecdd3";
+            ctx.font = "bold 11px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(`SECTOR ${level} COMMANDER`, x + boss.w / 2, boss.y - 24);
+          }
+        }
+
+        for (const p of players) drawSoldier(p);
+        for (const bullet of bullets) {
+          ctx.fillStyle = bullet.color;
+          ctx.shadowBlur = 9;
+          ctx.shadowColor = bullet.color;
+          ctx.beginPath();
+          ctx.arc(bullet.x - cameraX, bullet.y, bullet.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        if (messageTimer > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, messageTimer / 24);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.textAlign = "center";
+          ctx.font = "bold 18px monospace";
+          ctx.fillText(banner, WIDTH / 2, 82);
+          ctx.restore();
+        }
+
+        if (players.length) {
+          ctx.fillStyle = "rgba(5, 10, 19, .62)";
+          ctx.fillRect(0, 0, WIDTH, 28);
+          ctx.font = "11px monospace";
+          ctx.textAlign = "left";
+          ctx.fillStyle = players[0].color;
+          ctx.fillText(`P1  ${players[0].score.toString().padStart(5, "0")}`, 15, 18);
+          ctx.textAlign = "right";
+          ctx.fillStyle = players[1].color;
+          ctx.fillText(`P2  ${players[1].score.toString().padStart(5, "0")}`, WIDTH - 15, 18);
+        }
+      }
+
+      function loop(time) {
+        const delta = Math.min(100, time - (lastTime || time));
+        lastTime = time;
+        accumulator += delta;
+        while (accumulator >= 1000 / 60) {
+          update();
+          accumulator -= 1000 / 60;
+        }
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("keydown", (event) => {
+        const gameKeys = [
+          "KeyA", "KeyD", "KeyW", "KeyF",
+          "ArrowLeft", "ArrowRight", "ArrowUp", "Enter", "Escape"
+        ];
+        if (gameKeys.includes(event.code)) event.preventDefault();
+        if (event.code === "Escape" && !event.repeat) {
+          pauseMission();
+          return;
+        }
+        keys.add(event.code);
+      });
+      window.addEventListener("keyup", (event) => keys.delete(event.code));
+      window.addEventListener("blur", () => keys.clear());
+      startButton.addEventListener("click", () => {
+        if (mode === "menu") beginMission();
+      });
+
+      startLevel(1, false);
+      mode = "menu";
+      updateHud();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
